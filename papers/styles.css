@@ -2497,7 +2497,7 @@ button.stat-chip-btn.starred {
   aspect-ratio: 16 / 9;
   background: #ffffff;
   color: #1f2328;
-  border: 1px solid var(--border-color);
+  outline: 1px solid var(--border-color);
   border-radius: 10px;
   box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
   overflow: hidden;
@@ -2505,9 +2505,30 @@ button.stat-chip-btn.starred {
   user-select: text;
 }
 
+/* 固定排版宽度，窗口和全屏仅改变整页的显示比例，不重新断行。 */
+.ppt-slide-stage {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  transform-origin: top left;
+}
+
+@supports (transform: scale(tan(atan2(100cqw, 1920px)))) {
+  .ppt-slide-stage {
+    --stage-width: 1920px;
+    width: var(--stage-width);
+    height: auto;
+    bottom: auto;
+    aspect-ratio: 16 / 9;
+    /* 用同单位的两条边求无单位缩放比，兼容不支持 CSS 长度相除的浏览器。 */
+    transform: scale(tan(atan2(100cqw, var(--stage-width))));
+  }
+}
+
 .ppt-el {
   position: absolute;
   box-sizing: border-box;
+  --ppt-pt: calc(100cqw / 960 * var(--ppt-fit, 1));
 }
 
 .ppt-pic {
@@ -2544,10 +2565,9 @@ button.stat-chip-btn.starred {
 
 .ppt-textbox {
   z-index: 6;
-  padding: 0.2% 0.4%;
-  line-height: 1.36;
+  /* PowerPoint 默认上下内边距 3.6 pt，左右 7.2 pt。 */
+  padding: 0.375% 0.75%;
   color: #1f2328;
-  overflow: visible;
 }
 
 .ppt-slide-header-box {
@@ -2555,23 +2575,28 @@ button.stat-chip-btn.starred {
 }
 
 .ppt-para {
-  margin: 0 0 0.2em;
-  line-height: 1.36;
+  margin: 0;
+  font-size: 0;
+  line-height: 1.2;
   text-align: left;
   word-break: break-word;
 }
 
+.ppt-nowrap .ppt-para {
+  white-space: pre;
+}
+
 .ppt-para-empty {
-  height: 0.6em;
+  height: calc(14 * 1.2 * var(--ppt-pt));
 }
 
 .ppt-run,
 .ppt-math {
-  font-size: clamp(9px, calc(var(--pt, 14) / 960 * 100cqw), 42px);
+  font-size: calc(var(--pt, 14) * var(--ppt-pt));
 }
 
 .ppt-bullet {
-  font-size: clamp(9px, calc(14 / 960 * 100cqw), 36px);
+  font-size: calc(14 * var(--ppt-pt));
   font-weight: 600;
   color: #3b6db3;
 }
@@ -2579,6 +2604,11 @@ button.stat-chip-btn.starred {
 .ppt-math {
   font-family: "Cambria Math", "Times New Roman", serif;
   font-style: italic;
+}
+
+.ppt-math sub,
+.ppt-math sup {
+  line-height: 0;
 }
 
 .ppt-frac {

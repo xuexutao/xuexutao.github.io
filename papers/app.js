@@ -1141,6 +1141,38 @@
   /* ---------- PPT 16:9 幻灯片画布控制逻辑（连续滚动 / 单页翻页 / 全屏演示） ---------- */
   let pptState = null; // { container, cards, total, currentIdx, mode, indicator, pager }
 
+  function layoutPptSlides(container) {
+    container.querySelectorAll('.ppt-slide-canvas').forEach(function (canvas) {
+      const stage = document.createElement('div');
+      stage.className = 'ppt-slide-stage';
+      stage.append(...canvas.childNodes);
+      canvas.appendChild(stage);
+    });
+
+    // 中文字体和公式的实际宽度因系统而异。仅对越界的框二分缩小字号，
+    // 每轮先统一读取布局再写样式，避免对每个文本框重复触发全页排版。
+    function overflows(box) {
+      if (box.scrollHeight > box.clientHeight || box.scrollWidth > box.clientWidth) return true;
+      return box.classList.contains('ppt-nowrap') &&
+        Array.from(box.children).some(p => p.scrollWidth > p.clientWidth);
+    }
+    const boxes = Array.from(container.querySelectorAll('.ppt-textbox')).filter(overflows);
+    const fits = boxes.map(box => ({ box, low: 0, high: 1 }));
+    for (let i = 0; i < 7 && fits.length; i++) {
+      fits.forEach(function (fit) {
+        fit.box.style.setProperty('--ppt-fit', (fit.low + fit.high) / 2);
+      });
+      fits.forEach(function (fit) {
+        const mid = (fit.low + fit.high) / 2;
+        if (overflows(fit.box)) fit.high = mid;
+        else fit.low = mid;
+      });
+    }
+    fits.forEach(function (fit) {
+      fit.box.style.setProperty('--ppt-fit', fit.low || fit.high);
+    });
+  }
+
   function initPptDeckControls(root) {
     const toolbar = root.querySelector('#pptDeckToolbar');
     const container = root.querySelector('#pptDeckContainer');
@@ -1158,6 +1190,7 @@
       pptState = null;
       return;
     }
+    layoutPptSlides(container);
     const pager = toolbar.querySelector('#pptPager');
     const indicator = toolbar.querySelector('#pptPageIndicator');
     const prevBtn = toolbar.querySelector('#pptPrevBtn');
