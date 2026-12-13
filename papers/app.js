@@ -1112,9 +1112,10 @@
       bq.parentNode.replaceChild(box, bq);
     });
 
-    // 为所有本地知识库内的图片注入悬浮快捷操作栏（原地裁剪 / 替换原图 / 在 Finder 中显示；只读静态页不注入）
+    // 为所有本地知识库内的图片注入悬浮快捷操作栏（原地裁剪 / 替换原图 / 在 Finder 中显示；只读静态页与 PPT 画布内不注入）
     if (!window.READER_READONLY) {
       root.querySelectorAll('img[data-vault-path]').forEach(function (img) {
+        if (img.closest('.ppt-slide-canvas')) return;
         const vpath = img.getAttribute('data-vault-path');
         if (!vpath) return;
         const wrap = document.createElement('span');
@@ -1133,7 +1134,138 @@
         wrap.appendChild(bar);
       });
     }
+
+    initPptDeckControls(root);
   }
+
+  /* ---------- PPT 16:9 幻灯片画布控制逻辑（连续滚动 / 单页翻页 / 全屏演示） ---------- */
+  let pptState = null; // { container, cards, total, currentIdx, mode, indicator, pager }
+
+  function initPptDeckControls(root) {
+    const toolbar = root.querySelector('#pptDeckToolbar');
+    const container = root.querySelector('#pptDeckContainer');
+    if (!toolbar || !container) {
+      pptState = null;
+      return;
+    }
+    if (toolbar._pptState) {
+      pptState = toolbar._pptState;
+      pptState.syncUi();
+      return;
+    }
+    const cards = Array.from(container.querySelectorAll('.ppt-slide-card'));
+    if (!cards.length) {
+      pptState = null;
+      return;
+    }
+    const pager = toolbar.querySelector('#pptPager');
+    const indicator = toolbar.querySelector('#pptPageIndicator');
+    const prevBtn = toolbar.querySelector('#pptPrevBtn');
+    const nextBtn = toolbar.querySelector('#pptNextBtn');
+    const fsBtn = toolbar.querySelector('#pptFullscreenBtn');
+    const modeBtns = Array.from(toolbar.querySelectorAll('.ppt-mode-btn'));
+
+    pptState = {
+      toolbar: toolbar,
+      container: container,
+      cards: cards,
+      total: cards.length,
+      currentIdx: 1,
+      mode: container.getAttribute('data-view-mode') || 'scroll',
+      pager: pager,
+      indicator: indicator,
+      modeBtns: modeBtns
+    };
+    toolbar._pptState = pptState;
+
+    function syncPptUi() {
+      if (!pptState) return;
+      const isSingle = pptState.mode === 'single';
+      pptState.container.setAttribute('data-view-mode', pptState.mode);
+      if (pptState.pager) pptState.pager.classList.toggle('hidden', !isSingle);
+      pptState.modeBtns.forEach(function (b) {
+        b.classList.toggle('active', b.getAttribute('data-ppt-mode') === pptState.mode);
+      });
+      pptState.cards.forEach(function (c, i) {
+        c.classList.toggle('active-slide', (i + 1) === pptState.currentIdx);
+      });
+      if (pptState.indicator) {
+        pptState.indicator.textContent = pptState.currentIdx + ' / ' + pptState.total;
+      }
+      if (isSingle) {
+        const items = el.tocList.children;
+        for (let i = 0; i < items.length; i++) {
+          items[i].classList.toggle('active', i === (pptState.currentIdx - 1));
+        }
+        if (items[pptState.currentIdx - 1]) {
+          items[pptState.currentIdx - 1].scrollIntoView({ block: 'nearest' });
+        }
+      }
+    }
+
+    pptState.goToSlide = function (idx) {
+      if (!pptState) return;
+      const clamped = Math.max(1, Math.min(pptState.total, idx));
+      pptState.currentIdx = clamped;
+      syncPptUi();
+      if (pptState.mode === 'scroll' && pptState.cards[clamped - 1]) {
+        pptState.cards[clamped - 1].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    };
+
+    pptState.setMode = function (newMode) {
+      if (!pptState) return;
+      if (newMode === 'single' && pptState.mode === 'scroll') {
+        // 切换到单页模式时，定位到当前视口正在看的幻灯片页
+        const top = el.scroll.getBoundingClientRect().top + 100;
+        let cur = 1;
+        for (let i = 0; i < pptState.cards.length; i++) {
+          if (pptState.cards[i].getBoundingClientRect().top <= top) cur = i + 1;
+          else break;
+        }
+        pptState.currentIdx = cur;
+      }
+      pptState.mode = newMode;
+      syncPptUi();
+      if (newMode === 'single') {
+        applyInstantScrollTop(0);
+      } else if (pptState.cards[pptState.currentIdx - 1]) {
+        pptState.cards[pptState.currentIdx - 1].scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+    };
+
+    modeBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        pptState.setMode(btn.getAttribute('data-ppt-mode') || 'scroll');
+      });
+    });
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', function () { pptState.goToSlide(pptState.currentIdx - 1); });
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () { pptState.goToSlide(pptState.currentIdx + 1); });
+    }
+    if (fsBtn) {
+      fsBtn.addEventListener('click', function () {
+        if (!document.fullscreenElement) {
+          if (pptState.mode !== 'single') pptState.setMode('single');
+          if (el.scroll.requestFullscreen) {
+            el.scroll.requestFullscreen().catch(function () {});
+          }
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+      });
+    }
+
+    pptState.syncUi = syncPptUi;
+    syncPptUi();
+  }
+
+  document.addEventListener('fullscreenchange', function () {
+    el.scroll.classList.toggle('ppt-deck-fullscreen', document.fullscreenElement === el.scroll);
+  });
 
   function bindHeaderStats(path, f) {
     const starred = isFavorited(path);
@@ -1182,6 +1314,8 @@
       el.article.innerHTML = '';
       el.article.appendChild(cached.frag);
       state.currentMarkdown = cached.rawMarkdown;
+      const mdRoot = el.article.querySelector('.markdown-rendered');
+      if (mdRoot) initPptDeckControls(mdRoot);
       bindHeaderStats(path, f);
       updateUndoButtons();
       if (state.pendingHeading) {
@@ -1261,7 +1395,13 @@
   }
   el.tocList.addEventListener('click', function (e) {
     const it = e.target.closest('.toc-item');
-    if (it && state.headings[+it.dataset.i]) state.headings[+it.dataset.i].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!it) return;
+    const idx = +it.dataset.i;
+    if (pptState && pptState.mode === 'single' && el.article.contains(pptState.container)) {
+      pptState.goToSlide(idx + 1);
+      return;
+    }
+    if (state.headings[idx]) state.headings[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   let raf = 0;
@@ -2572,6 +2712,20 @@
     if (e.key === 'Escape') {
       el.lightbox.classList.remove('open');
       closeCommentPanel();
+    }
+
+    // 8. PPT 单页模式或全屏放映下：支持 ← / → 键翻页
+    if (pptState && (pptState.mode === 'single' || document.fullscreenElement === el.scroll) && el.article.contains(pptState.container)) {
+      if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        pptState.goToSlide(pptState.currentIdx - 1);
+        return;
+      }
+      if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ')) {
+        e.preventDefault();
+        pptState.goToSlide(pptState.currentIdx + 1);
+        return;
+      }
     }
   });
 

@@ -2387,3 +2387,245 @@ button.stat-chip-btn.starred {
   text-overflow: ellipsis;
 }
 
+/* ---------- 16:9 PPTX 幻灯片画布与放映器样式 ---------- */
+.ppt-deck-toolbar {
+  position: sticky;
+  top: -16px;
+  z-index: 40;
+  margin: 0 0 20px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  user-select: none;
+}
+
+.ppt-deck-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ppt-deck-badge {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+.ppt-deck-meta {
+  font-size: 12.2px;
+  color: var(--text-muted);
+}
+
+.ppt-deck-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ppt-mode-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+.ppt-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.ppt-pager.hidden {
+  display: none;
+}
+
+.ppt-page-indicator {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-heading);
+  min-width: 58px;
+  text-align: center;
+}
+
+.ppt-deck-container {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.ppt-slide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ppt-deck-container[data-view-mode="single"] .ppt-slide-card {
+  display: none;
+}
+
+.ppt-deck-container[data-view-mode="single"] .ppt-slide-card.active-slide {
+  display: flex;
+}
+
+.markdown-rendered .ppt-slide-card > h2 {
+  margin: 0.2em 0 0.15em;
+  padding-bottom: 0.2em;
+  font-size: 1.08em;
+  color: var(--text-heading);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ppt-slide-canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #ffffff;
+  color: #1f2328;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+  container-type: inline-size;
+  user-select: text;
+}
+
+.ppt-el {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.ppt-pic {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.markdown-rendered .ppt-pic > img,
+.markdown-rendered .ppt-pic .md-img-figure > img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.ppt-shape {
+  z-index: 4;
+  pointer-events: none;
+}
+
+.ppt-connector {
+  z-index: 5;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ppt-textbox {
+  z-index: 6;
+  padding: 0.2% 0.4%;
+  line-height: 1.36;
+  color: #1f2328;
+  overflow: visible;
+}
+
+.ppt-slide-header-box {
+  border-bottom: 1.5px solid #e5e7eb;
+}
+
+.ppt-para {
+  margin: 0 0 0.2em;
+  line-height: 1.36;
+  text-align: left;
+  word-break: break-word;
+}
+
+.ppt-para-empty {
+  height: 0.6em;
+}
+
+.ppt-run,
+.ppt-math {
+  font-size: clamp(9px, calc(var(--pt, 14) / 960 * 100cqw), 42px);
+}
+
+.ppt-bullet {
+  font-size: clamp(9px, calc(14 / 960 * 100cqw), 36px);
+  font-weight: 600;
+  color: #3b6db3;
+}
+
+.ppt-math {
+  font-family: "Cambria Math", "Times New Roman", serif;
+  font-style: italic;
+}
+
+.ppt-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1.05;
+  font-size: 0.85em;
+  margin: 0 2px;
+}
+
+.ppt-frac-num {
+  border-bottom: 1px solid currentColor;
+  padding: 0 2px;
+}
+
+.ppt-frac-den {
+  padding: 0 2px;
+}
+
+.ppt-slide-notes {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  background: var(--bg-quote);
+  border-left: 3px solid var(--quote-border);
+  padding: 6px 12px;
+  border-radius: 0 6px 6px 0;
+}
+
+/* 全屏放映态 */
+.article-scroll:fullscreen,
+.ppt-deck-fullscreen {
+  background: #0f172a !important;
+  padding: 20px 32px !important;
+}
+
+.ppt-deck-fullscreen .article-container {
+  max-width: min(94vw, calc((100vh - 120px) * 16 / 9));
+}
+
+.ppt-deck-fullscreen .doc-meta-banner {
+  display: none;
+}
+
+.ppt-deck-fullscreen .ppt-slide-card > h2 {
+  color: #f8fafc;
+}
+
+
