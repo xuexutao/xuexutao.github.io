@@ -2615,6 +2615,8 @@ button.stat-chip-btn.starred {
 }
 
 .ppt-nowrap .ppt-para { white-space: pre }
+/* 独立公式由原文本框定位，跳过普通中西文段落的基线补偿。 */
+.ppt-display-equation > .ppt-para { top: 0; }
 
 .ppt-run, .ppt-math, .ppt-bullet {
   font-size: calc(var(--pt, 14) * var(--ppt-pt));

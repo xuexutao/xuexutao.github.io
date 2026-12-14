@@ -1417,6 +1417,7 @@
       sections[section].pages.push(entry);
       return entry;
     });
+    container.dataset.render = 'text';
     layoutPptSlides(container);
     const selector = toolbar.querySelector('#pptSection');
     const jump = toolbar.querySelector('#pptJump');
@@ -1453,7 +1454,6 @@
         container.dataset.render = native ? 'native' : 'text';
         render.textContent = native ? '文字版' : '原版';
         render.title = native ? '切换到可选中和复制的文字版' : '切换到 PowerPoint 原版';
-        if (!native) fitPptText(container);
       }
       previews.forEach(function (img) {
         img.alt = img.closest('.ppt-slide-card').querySelector('h2')?.textContent || '幻灯片';
@@ -1461,8 +1461,12 @@
         img.addEventListener('error', fallback);
         if (img.complete && !img.naturalWidth) fallback();
       });
-      setRender(true);
-      render.addEventListener('click', () => setRender(container.dataset.render !== 'native'));
+      setRender(false);
+      render.addEventListener('click', function () {
+        const native = container.dataset.render !== 'native';
+        setRender(native);
+        if (!native) fitPptText(container);
+      });
     }
     const pager = toolbar.querySelector('#pptPager');
     const indicator = toolbar.querySelector('#pptPageIndicator');
