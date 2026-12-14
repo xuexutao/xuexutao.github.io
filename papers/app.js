@@ -858,7 +858,7 @@
   }
 
   function route() {
-    if (matchMedia('(max-width: 760px)').matches) setSidebarCollapsed(true);
+    if (mobileSidebar.matches) setSidebarCollapsed(true);
     if (!state.src) return;
     const h = location.hash;
     let m;
@@ -1465,7 +1465,7 @@
       pptState = null;
       return;
     }
-    if (matchMedia('(max-width: 768px)').matches) setSidebarCollapsed(true);
+    if (mobileSidebar.matches) setSidebarCollapsed(true);
     if (toolbar._pptState) {
       pptState = toolbar._pptState;
       pptState.syncUi();
@@ -1586,6 +1586,7 @@
       if (pptState.highlight) pptState.highlight();
     }
     pptState.updateLocation = updateLocation;
+    pptState.alignSlide = alignSlide;
 
     function alignSlide() {
       const card = cards[pptState.currentIdx - 1];
@@ -1782,75 +1783,130 @@
     }
   }
 
-  // The handle sits outside the scrolling list so it stays put when the TOC scrolls.
-  function initTocResize() {
-    const grip = document.createElement('div');
-    grip.className = 'toc-grip';
-    grip.tabIndex = 0;
-    grip.title = '拖动调整目录宽度，双击恢复默认';
-    grip.setAttribute('role', 'separator');
-    grip.setAttribute('aria-label', '目录宽度');
-    grip.setAttribute('aria-orientation', 'vertical');
-    grip.setAttribute('aria-controls', 'tocPane');
-    el.tocPane.before(grip);
-    const storageKey = 'md-reader-toc-width';
-    const defaultWidth = parseInt(getComputedStyle(el.tocPane).getPropertyValue('--toc-width'), 10);
+  // Resizing either side changes the scale of every slide above the current one.
+  function keepSlidePosition(change) {
+    const card = pptState && el.article.contains(pptState.container) && pptState.mode === 'scroll'
+      ? pptState.cards[pptState.currentIdx - 1] : null;
+    const before = card?.getBoundingClientRect().top;
+    change();
+    if (card) applyInstantScrollTop(el.scroll.scrollTop + card.getBoundingClientRect().top - before);
+  }
+
+  const mobileSidebar = matchMedia('(max-width: 768px)');
+  const collapseKey = 'md-reader-sidebar-collapsed';
+  let desktopCollapsed = false;
+  try { desktopCollapsed = localStorage.getItem(collapseKey) === 'true'; } catch (_) {}
+
+  // Keep handles outside the scrolling lists. The left handle stays reachable when folded.
+  function initPaneResize(pane, side) {
+    const left = side === 'sidebar';
+    const direction = left ? 1 : -1;
+    const min = left ? 240 : 212;
+    const property = '--' + side + '-width';
+    const defaultWidth = parseInt(getComputedStyle(pane).getPropertyValue(property), 10);
+    const storageKey = 'md-reader-' + side + '-width';
     let preferred = defaultWidth;
     try { preferred = Number(localStorage.getItem(storageKey)) || defaultWidth; } catch (_) {}
 
-    function resize(width) {
-      const maximum = Math.min(480, Math.floor(window.innerWidth * .36));
-      if (maximum < 212) return;
-      const next = Math.max(212, Math.min(maximum, Math.round(width)));
-      grip.setAttribute('aria-valuemin', '212');
-      grip.setAttribute('aria-valuemax', maximum);
-      grip.setAttribute('aria-valuenow', next);
-      if (el.tocPane.offsetWidth === next) return;
-      // Reflowing hundreds of slides can otherwise move the reader several pages.
-      const card = pptState && el.article.contains(pptState.container) && pptState.mode === 'scroll'
-        ? pptState.cards[pptState.currentIdx - 1] : null;
-      const before = card && card.getBoundingClientRect().top;
-      el.tocPane.style.setProperty('--toc-width', next + 'px');
-      if (card) applyInstantScrollTop(el.scroll.scrollTop + card.getBoundingClientRect().top - before);
+    const grip = document.createElement('div');
+    grip.className = 'pane-grip ' + side + '-grip';
+    grip.tabIndex = 0;
+    grip.title = left ? '拖动调整文件栏宽度，拖到最左侧收起，双击恢复默认' : '拖动调整目录宽度，双击恢复默认';
+    grip.setAttribute('role', 'separator');
+    grip.setAttribute('aria-label', left ? '文件栏宽度' : '目录宽度');
+    grip.setAttribute('aria-orientation', 'vertical');
+    grip.setAttribute('aria-controls', pane.id);
+    grip.setAttribute('aria-valuemin', left ? 0 : min);
+    if (left) pane.after(grip);
+    else pane.before(grip);
+
+    function currentWidth() {
+      return left && pane.classList.contains('collapsed') ? 0 : pane.offsetWidth;
     }
-    function save() {
-      preferred = Number(grip.getAttribute('aria-valuenow'));
-      try { localStorage.setItem(storageKey, preferred); } catch (_) {}
+    function resize(width, preview = false) {
+      // Allow 360px for the article with a fully expanded TOC (up to 36vw).
+      const available = innerWidth > 1100 ? innerWidth * .64 - 360 : innerWidth * .44;
+      const max = Math.max(min, Math.min(480, Math.floor(left ? available : innerWidth * .36)));
+      const folded = left && width <= 112;
+      const next = Math.max(min, Math.min(max, Math.round(folded ? preferred : width)));
+      grip.setAttribute('aria-valuemax', max);
+      grip.setAttribute('aria-valuenow', folded ? 0 : next);
+      keepSlidePosition(function () {
+        pane.style.setProperty(property, next + 'px');
+        if (left) {
+          // Slide the minimum-width panel offscreen without squeezing its controls.
+          pane.style.marginLeft = preview && !folded && width < min ? (width - min) + 'px' : '';
+          showSidebar(!folded);
+        }
+      });
+      if (preview) return;
+      if (!folded && width !== preferred) {
+        preferred = next;
+        try { localStorage.setItem(storageKey, preferred); } catch (_) {}
+      }
+      if (left && desktopCollapsed !== folded) {
+        desktopCollapsed = folded;
+        try { localStorage.setItem(collapseKey, String(folded)); } catch (_) {}
+      }
     }
+
     grip.addEventListener('pointerdown', function (event) {
       if (event.button !== 0 || !event.isPrimary) return;
-      const origin = event.clientX, initial = el.tocPane.offsetWidth;
+      const origin = event.clientX, initial = currentWidth();
       grip.setPointerCapture(event.pointerId);
       grip.classList.add('dragging');
-      let frame;
+      let frame, target = initial;
       function drag(e) {
+        target = initial + direction * (e.clientX - origin);
         cancelAnimationFrame(frame);
-        frame = requestAnimationFrame(() => resize(initial + origin - e.clientX));
+        frame = requestAnimationFrame(() => resize(target, true));
       }
       grip.addEventListener('pointermove', drag);
-      grip.addEventListener('lostpointercapture', function (e) {
+      grip.addEventListener('lostpointercapture', function () {
         cancelAnimationFrame(frame);
         grip.removeEventListener('pointermove', drag);
+        resize(target);
         grip.classList.remove('dragging');
-        resize(initial + origin - e.clientX);
-        save();
       }, { once: true });
     });
-    grip.addEventListener('dblclick', () => { resize(defaultWidth); save(); });
+    grip.addEventListener('dblclick', () => resize(defaultWidth));
     grip.addEventListener('keydown', function (event) {
       const step = event.shiftKey ? 40 : 12;
-      const widths = { ArrowLeft: el.tocPane.offsetWidth + step, ArrowRight: el.tocPane.offsetWidth - step,
-        Home: 212, End: 480, Enter: defaultWidth };
+      const width = currentWidth();
+      const widths = { ArrowLeft: width - direction * step, ArrowRight: width + direction * step,
+        Home: left ? 0 : min, End: 480, Enter: defaultWidth };
       if (!Object.hasOwn(widths, event.key)) return;
       event.preventDefault();
       event.stopPropagation();
-      resize(widths[event.key]);
-      save();
+      if (left && event.key === 'ArrowLeft' && width === min) resize(0);
+      else if (left && event.key === 'ArrowRight' && !width) resize(preferred);
+      else resize(widths[event.key]);
     });
-    resize(preferred);
-    window.addEventListener('resize', () => resize(preferred));
+
+    function restore() {
+      if (left && mobileSidebar.matches) {
+        pane.style.removeProperty(property);
+        return;
+      }
+      resize(left && desktopCollapsed ? 0 : preferred);
+    }
+    return { restore, fold: collapsed => resize(collapsed ? 0 : preferred) };
   }
-  initTocResize();
+  const sidebarResize = initPaneResize(el.sidebar, 'sidebar');
+  const tocResize = initPaneResize(el.tocPane, 'toc');
+  let viewportWidth;
+  function restorePanes() {
+    if (viewportWidth === innerWidth) return;
+    sidebarResize.restore();
+    tocResize.restore();
+    // On a viewport resize, CSS may already have rescaled the deck before this event.
+    if (pptState?.mode === 'scroll' && el.article.contains(pptState.container)
+        && pptVisiblePage(pptState) !== pptState.currentIdx) pptState.alignSlide();
+    viewportWidth = innerWidth;
+  }
+  restorePanes();
+  window.addEventListener('resize', restorePanes);
+  mobileSidebar.addEventListener('change', () => showSidebar(!mobileSidebar.matches && !desktopCollapsed));
 
   function buildToc() {
     const hs = Array.from(el.article.querySelectorAll('.markdown-rendered h1, .markdown-rendered h2, .markdown-rendered h3, .markdown-rendered h4'));
@@ -1976,6 +2032,13 @@
     try { localStorage.setItem('md-reader-theme', t); } catch (e) { /* ignore */ }
   }
   function setSidebarCollapsed(isCollapsed) {
+    if (mobileSidebar.matches) showSidebar(!isCollapsed);
+    else sidebarResize.fold(isCollapsed);
+  }
+  function showSidebar(visible) {
+    const isCollapsed = !visible;
+    if (el.sidebar.classList.contains('collapsed') === isCollapsed) return;
+    el.sidebar.inert = isCollapsed;
     const sidebarBtn = $('sidebarBtn');
     const actionLabel = isCollapsed ? '展开左侧列表' : '收起左侧列表';
     el.sidebar.classList.toggle('collapsed', isCollapsed);

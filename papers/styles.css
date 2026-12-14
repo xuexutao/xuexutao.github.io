@@ -13,54 +13,54 @@
 }
 
 [data-theme="light"] {
-  --bg-app: #f7f9f9;
-  --bg-sidebar: #f3f6f6;
+  --bg-app: #f7f9fc;
+  --bg-sidebar: #f3f6fb;
   --bg-surface: #ffffff;
-  --bg-hover: #e8eeee;
-  --bg-active: #deece9;
-  --bg-soft: #f2f6f5;
+  --bg-hover: #e7edf6;
+  --bg-active: #dee9f8;
+  --bg-soft: #f1f5fa;
   --bg-code: #f3f4f6;
   --bg-quote: #f8fafc;
   --bg-table-alt: #fafafa;
   --bg-mark: #fff2a8;
   --text-main: #262626;
   --text-heading: #1f2328;
-  --text-muted: #5b6d74;
-  --text-faint: #819298;
+  --text-muted: #596c82;
+  --text-faint: #8191a8;
   --text-code: #c2415d;
-  --accent: #326c67;
+  --accent: #3e638f;
   --on-accent: #fff;
-  --accent-soft: rgba(50, 108, 103, 0.1);
-  --link-color: #366a80;
-  --border-color: #dfe6e5;
-  --border-subtle: #e9eeee;
+  --accent-soft: rgba(62, 99, 143, 0.1);
+  --link-color: #3c658f;
+  --border-color: #dce4ef;
+  --border-subtle: #e9eef5;
   --quote-border: #93b4d4;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
 }
 
 [data-theme="dark"] {
-  --bg-app: #151a1c;
-  --bg-sidebar: #192023;
-  --bg-surface: #1e2629;
-  --bg-hover: #2a3538;
-  --bg-active: #273f3e;
-  --bg-soft: #252f33;
+  --bg-app: #141922;
+  --bg-sidebar: #19212c;
+  --bg-surface: #1f2733;
+  --bg-hover: #2a3646;
+  --bg-active: #2b405c;
+  --bg-soft: #252f3e;
   --bg-code: #2b2e34;
   --bg-quote: #252a30;
   --bg-table-alt: #24262a;
   --bg-mark: #665c1e;
   --text-main: #d8dce3;
-  --text-heading: #f3f6f6;
-  --text-muted: #a4b5bc;
+  --text-heading: #f3f6fb;
+  --text-muted: #a7b7ce;
   --text-faint: #6b7280;
   --text-code: #f08aa2;
-  --accent: #92c9c1;
-  --on-accent: #102927;
-  --accent-soft: rgba(146, 201, 193, 0.14);
-  --link-color: #93bed7;
-  --border-color: #344044;
-  --border-subtle: #2b3639;
+  --accent: #9cbfed;
+  --on-accent: #12233b;
+  --accent-soft: rgba(156, 191, 237, 0.14);
+  --link-color: #a1c4ed;
+  --border-color: #354256;
+  --border-subtle: #2c3849;
   --quote-border: #52697d;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
   --shadow-md: 0 6px 24px rgba(0, 0, 0, 0.45);
@@ -118,7 +118,7 @@ html, body {
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  transition: margin-left 0.22s ease;
+  overflow: hidden;
   user-select: none;
 }
 
@@ -148,6 +148,7 @@ html, body {
   flex-shrink: 0;
 }
 
+#vaultName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .brand-title {
   display: flex;
   align-items: center;
@@ -162,7 +163,7 @@ html, body {
   width: 26px;
   height: 26px;
   border-radius: 7px;
-  background: #427671;
+  background: #486e9c;
   color: #fff;
   display: inline-flex;
   align-items: center;
@@ -188,6 +189,7 @@ html, body {
 
 .action-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
@@ -374,7 +376,9 @@ html, body {
 .tree-container {
   flex: 1;
   overflow-y: auto;
-  padding: 6px 8px 24px;
+  /* Leave the scrollbar outside the resize handle's hit area. */
+  margin-right: 4px;
+  padding: 6px 4px 24px 8px;
 }
 
 .tree-folder {
@@ -1535,7 +1539,9 @@ button.stat-chip-btn.starred {
 }
 
 @media (max-width: 768px) {
+  .sidebar-grip { display: none; }
   .sidebar {
+    transition: margin-left 0.22s ease;
     position: fixed;
     z-index: 200;
     box-shadow: var(--shadow-md);
@@ -2418,7 +2424,7 @@ button.stat-chip-btn.starred {
   border-radius: 11px;
   border: 1px solid var(--border-color);
   background: var(--bg-surface);
-  box-shadow: 0 2px 6px rgba(23, 47, 46, .05);
+  box-shadow: 0 2px 6px rgba(23, 40, 67, .05);
   user-select: none;
   color: var(--text-main);
   font: 500 13px/1.4 var(--font-sans);
@@ -2498,7 +2504,7 @@ button.stat-chip-btn.starred {
   background: var(--bg-surface);
   color: var(--accent);
   font-weight: 650;
-  box-shadow: 0 1px 4px rgba(32, 47, 46, .12);
+  box-shadow: 0 1px 4px rgba(32, 48, 79, .12);
 }
 #pptRender { min-width: 76px; }
 .ppt-pager.hidden { display: none; }
@@ -2760,7 +2766,7 @@ button.stat-chip-btn.starred {
 
 /* PPT section navigation and native preview */
 .ppt-deck-toolbar [hidden], .ppt-deck-toolbar[hidden], .toc-list [hidden] { display: none; }
-.toc-grip {
+.pane-grip {
   width: 10px;
   margin-inline: -5px;
   z-index: 2;
@@ -2769,7 +2775,7 @@ button.stat-chip-btn.starred {
   touch-action: none;
   cursor: col-resize;
 }
-.toc-grip::before, .toc-grip::after {
+.pane-grip::before, .pane-grip::after {
   position: absolute;
   content: "";
   left: 50%;
@@ -2781,11 +2787,13 @@ button.stat-chip-btn.starred {
   background: var(--text-faint);
   opacity: .45;
 }
-.toc-grip::before { width: 1px; height: 100%; opacity: 0; }
-.toc-grip:is(:hover,:focus-visible,.dragging)::before,
-.toc-grip:is(:hover,:focus-visible,.dragging)::after { background: var(--accent); opacity: 1; }
+.pane-grip::before { width: 1px; height: 100%; opacity: 0; }
+.pane-grip:is(:hover,:focus-visible,.dragging)::before,
+.pane-grip:is(:hover,:focus-visible,.dragging)::after { background: var(--accent); opacity: 1; }
 .toc-grip:has(+ .toc-pane.hidden) { display: none; }
-.content-workspace:has(.toc-grip.dragging) { user-select: none; cursor: col-resize; }
+.sidebar.collapsed + .sidebar-grip { margin-inline: 0 -10px; }
+.sidebar.collapsed + .sidebar-grip::after { height: 48px; }
+.app-shell:has(.pane-grip.dragging) { user-select: none; cursor: col-resize; }
 .toc-header small { font-size: 11.5px; color: var(--text-muted); font-weight: 450; }
 .toc-pane { scrollbar-gutter: stable; }
 .ppt-filter {
@@ -2925,5 +2933,6 @@ button.stat-chip-btn.starred {
 }
 @media (prefers-reduced-motion: reduce) {
   .article-scroll { scroll-behavior: auto; }
+  .sidebar { transition: none; }
   .ppt-group summary svg, .ppt-deck-toolbar, .ppt-deck-toolbar button, .ppt-group .toc-item { transition: none; }
 }
