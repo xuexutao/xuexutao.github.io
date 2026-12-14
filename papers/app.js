@@ -696,7 +696,7 @@
     const sel = !state.currentPath && state.currentFolder === node.path && node.path !== '';
     let h = '<div class="tree-folder' + (open ? ' open' : '') + '" data-fpath="' + E(node.path) + '">' +
       '<div class="tree-folder-header' + (sel ? ' selected-folder' : '') + '" data-fpath="' + E(node.path) + '">' +
-      '<span class="folder-caret">▶</span><span class="folder-icon">📁</span>' +
+      '<span class="folder-caret">' + readerIcon('next') + '</span><svg class="folder-icon" aria-hidden="true"><use href="#reader-folder"/></svg>' +
       '<span class="folder-name" title="' + E(node.name) + '">' + E(node.name) + '</span>' +
       '<span class="folder-count">' + node.count + '</span></div><div class="tree-children">';
     h += childrenHtml(node, force);

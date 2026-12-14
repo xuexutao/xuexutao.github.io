@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="vendor/hljs-light.min.css" id="hljs-light">
   <link rel="stylesheet" href="vendor/hljs-dark.min.css" id="hljs-dark" disabled>
-  <link rel="stylesheet" href="styles.css?v=e33d19a822cc">
+  <link rel="stylesheet" href="styles.css?v=e195e9450d96">
   <link rel="stylesheet" href="library.css?v=2617c35bb5f6">
 
 <style>
@@ -20,12 +20,25 @@
 <script>window.READER_READONLY = true;</script>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="reader-folder" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M1.5 6A2.5 2.5 0 0 1 4 3.5h5c1.7 0 2.3 2.5 4 2.5h6A2.5 2.5 0 0 1 21.5 8.5v10a2 2 0 0 1-2 2H4a2.5 2.5 0 0 1-2.5-2.5Z"/>
+    <rect x="3.5" y="8" width="16" height="10" rx="1.25" fill="#eff6ff"/>
+    <path class="folder-flap" fill="currentColor" d="M1.5 11.5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v6.75A2.25 2.25 0 0 1 19.25 20.5H4A2.5 2.5 0 0 1 1.5 18Z"/>
+  </symbol>
+</svg>
 <div class="app-shell">
 
   <aside class="sidebar" id="sidebar">
     <div class="brand-bar">
       <div class="brand-top">
-        <div class="brand-title"><span class="brand-icon">∑</span><span id="vaultName">知识库</span></div>
+        <div class="brand-title">
+          <svg class="brand-icon" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+            <path fill="#b9ddff" d="M17.7 6.5h4.8L10.3 21.5H5.5Z"/>
+            <path fill="#fff" d="M5.5 6.5h5.1l11.9 15h-5.1Z"/>
+          </svg>
+          <span id="vaultName">知识库</span>
+        </div>
         <div class="brand-actions">
           <button class="btn btn-icon" id="themeBtn" title="切换深浅色">🌓</button>
           <button class="btn" id="sidebarCollapseBtn" title="收起左侧列表" aria-label="收起左侧列表" aria-controls="sidebar">收起</button>
@@ -35,7 +48,7 @@
       <div class="vault-path-badge" id="vaultPath" title="">-</div>
       <div class="action-row">
         <button id="libraryHome" class="btn" hidden>论文看板</button>
-        <button class="btn btn-primary" id="pickFolderBtn" style="flex:1">📂 读入本地文件夹</button>
+        <button class="btn btn-primary" id="pickFolderBtn" style="flex:1"><svg class="folder-icon" aria-hidden="true"><use href="#reader-folder"/></svg>读入本地文件夹</button>
         <button class="btn" id="pickFilesBtn" title="读入单个或多个 md 文件">📄 md</button>
         <button class="btn btn-icon" id="resetBtn" title="恢复默认知识库">↺</button>
       </div>
@@ -50,7 +63,7 @@
         <button class="search-clear" id="searchClear">✕</button>
       </div>
       <div class="sidebar-tabs" id="sidebarTabs" role="tablist" aria-label="文档列表视图">
-        <button class="sidebar-tab active" data-tab="tree" role="tab" aria-selected="true">📁 目录</button>
+        <button class="sidebar-tab active" data-tab="tree" role="tab" aria-selected="true"><svg class="folder-icon" aria-hidden="true"><use href="#reader-folder"/></svg>目录</button>
         <button class="sidebar-tab" data-tab="fav" role="tab" aria-selected="false">⭐ 收藏 <span class="tab-badge" id="favCountBadge">0</span></button>
         <button class="sidebar-tab" data-tab="recent" role="tab" aria-selected="false">🕒 最近 <span class="tab-badge" id="recentCountBadge">0</span></button>
       </div>
@@ -260,9 +273,9 @@
 <script src="vendor/highlight.min.js"></script>
 <script src="render.js?v=e821d59525c4"></script>
 <script src="editor.js?v=1c91455a33ba"></script>
-<script src="vault-manifest.js?v=9378f5d80f0e"></script>
+<script src="vault-manifest.js?v=4bd114b49eb3"></script>
 
 <script src="library.js?v=3ce8f649e666"></script>
-<script src="app.js?v=8333fabcb34f"></script>
+<script src="app.js?v=bb24c18ddf86"></script>
 </body>
 </html>

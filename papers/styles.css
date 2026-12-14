@@ -160,18 +160,10 @@ html, body {
 }
 
 .brand-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  background: #486e9c;
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 700;
-  flex-shrink: 0;
-  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.32);
+  flex: none;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #638bc2, #365787);
+  box-shadow: inset 0 1px 0 #ffffff30, 0 2px 4px #203f681a;
 }
 
 .vault-path-badge {
@@ -416,7 +408,6 @@ html, body {
   color: var(--text-muted);
   transition: transform 0.16s ease;
   flex-shrink: 0;
-  font-size: 10px;
 }
 
 .tree-folder.open > .tree-folder-header .folder-caret {
@@ -424,10 +415,30 @@ html, body {
 }
 
 .folder-icon {
-  color: #f59e0b;
-  flex-shrink: 0;
-  font-size: 14px;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: #537bb0;
+  --folder-front: #86a9d6;
 }
+[data-theme="dark"] .folder-icon {
+  color: #5278ab;
+  --folder-front: #97b7df;
+}
+.folder-flap {
+  color: var(--folder-front);
+  transform-origin: 1.5px 20.5px;
+  transform: var(--folder-fold, none);
+}
+.tree-folder.open > .tree-folder-header .folder-icon {
+  --folder-fold: skewX(-14deg) scaleY(.78);
+  --folder-front: #6391ce;
+}
+.sidebar-tab .folder-icon, #pickFolderBtn .folder-icon {
+  width: 16px;
+  height: 16px;
+}
+#pickFolderBtn .folder-icon { color: #a5c8f4; --folder-front: #e5f1ff; }
 
 .folder-name {
   flex: 1;
