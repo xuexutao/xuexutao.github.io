@@ -1164,14 +1164,24 @@
       canvas.appendChild(stage);
     });
 
+    fitPptText(container);
+    // 首帧可能使用系统后备字体，Web 字体就绪后重新度量，避免永久缩小。
+    if (document.fonts) document.fonts.ready.then(function () {
+      if (container.isConnected) fitPptText(container);
+    });
+  }
+
+  function fitPptText(container) {
+    const all = Array.from(container.querySelectorAll('.ppt-textbox')).filter(box => box.clientWidth);
+    all.forEach(box => box.style.removeProperty('--ppt-fit'));
     // 中文字体和公式的实际宽度因系统而异。仅对越界的框二分缩小字号，
     // 每轮先统一读取布局再写样式，避免对每个文本框重复触发全页排版。
     function overflows(box) {
-      if (box.scrollHeight > box.clientHeight || box.scrollWidth > box.clientWidth) return true;
+      if (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1) return true;
       return box.classList.contains('ppt-nowrap') &&
         Array.from(box.children).some(p => p.scrollWidth > p.clientWidth);
     }
-    const boxes = Array.from(container.querySelectorAll('.ppt-textbox')).filter(overflows);
+    const boxes = all.filter(overflows);
     const fits = boxes.map(box => ({ box, low: 0, high: 1 }));
     for (let i = 0; i < 7 && fits.length; i++) {
       fits.forEach(function (fit) {
@@ -1237,6 +1247,7 @@
       pptState.cards.forEach(function (c, i) {
         c.classList.toggle('active-slide', (i + 1) === pptState.currentIdx);
       });
+      if (isSingle) fitPptText(pptState.cards[pptState.currentIdx - 1]);
       if (pptState.indicator) {
         pptState.indicator.textContent = pptState.currentIdx + ' / ' + pptState.total;
       }
@@ -1264,14 +1275,18 @@
     pptState.setMode = function (newMode) {
       if (!pptState) return;
       if (newMode === 'single' && pptState.mode === 'scroll') {
-        // 切换到单页模式时，定位到当前视口正在看的幻灯片页
-        const top = el.scroll.getBoundingClientRect().top + 100;
-        let cur = 1;
-        for (let i = 0; i < pptState.cards.length; i++) {
-          if (pptState.cards[i].getBoundingClientRect().top <= top) cur = i + 1;
-          else break;
-        }
-        pptState.currentIdx = cur;
+        // 窗口同时露出两页时，选择画布可见面积较大的那页。
+        const viewport = el.scroll.getBoundingClientRect();
+        const top = Math.max(viewport.top, toolbar.getBoundingClientRect().bottom);
+        let mostVisible = 0;
+        pptState.cards.forEach(function (card, i) {
+          const rect = card.querySelector('.ppt-slide-canvas').getBoundingClientRect();
+          const visible = Math.min(viewport.bottom, rect.bottom) - Math.max(top, rect.top);
+          if (visible > mostVisible) {
+            mostVisible = visible;
+            pptState.currentIdx = i + 1;
+          }
+        });
       }
       pptState.mode = newMode;
       syncPptUi();
@@ -1313,6 +1328,7 @@
 
   document.addEventListener('fullscreenchange', function () {
     el.scroll.classList.toggle('ppt-deck-fullscreen', document.fullscreenElement === el.scroll);
+    if (document.fullscreenElement === el.scroll) applyInstantScrollTop(0);
   });
 
   function bindHeaderStats(path, f) {

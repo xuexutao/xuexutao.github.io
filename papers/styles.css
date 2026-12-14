@@ -1920,6 +1920,12 @@ button.stat-chip-btn.starred {
 .callout-box p {
   text-align: justify;
   text-justify: inter-character;
+  /* 让混排文字的视觉基线接近 Office 的行框，保持原行距。 */
+  top: .12em;
+  letter-spacing: -0.002em;
+  text-autospace: no-autospace;
+  hanging-punctuation: allow-end;
+  line-break: strict;
 }
 
 .markdown-rendered h1,
@@ -2491,14 +2497,43 @@ button.stat-chip-btn.starred {
   gap: 8px;
 }
 
+@font-face {
+  font-family: "PPT Carlito";
+  src: url("vendor/carlito/Carlito-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "PPT Carlito";
+  src: url("vendor/carlito/Carlito-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "PPT Carlito";
+  src: url("vendor/carlito/Carlito-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "PPT Carlito";
+  src: url("vendor/carlito/Carlito-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
 .ppt-slide-canvas {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   background: #ffffff;
-  color: #1f2328;
+  color: #000;
   outline: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: 0;
   box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
   overflow: hidden;
   container-type: inline-size;
@@ -2528,7 +2563,7 @@ button.stat-chip-btn.starred {
 .ppt-el {
   position: absolute;
   box-sizing: border-box;
-  --ppt-pt: calc(100cqw / 960 * var(--ppt-fit, 1));
+  --ppt-pt: calc(100cqw / var(--slide-pt, 960) * var(--ppt-fit, 1));
 }
 
 .ppt-pic {
@@ -2565,40 +2600,41 @@ button.stat-chip-btn.starred {
 
 .ppt-textbox {
   z-index: 6;
-  /* PowerPoint 默认上下内边距 3.6 pt，左右 7.2 pt。 */
-  padding: 0.375% 0.75%;
-  color: #1f2328;
-}
-
-.ppt-slide-header-box {
-  border-bottom: 1.5px solid #e5e7eb;
+  color: #000;
 }
 
 .ppt-para {
-  margin: 0;
+  position: relative;
+  flex: none;
   font-size: 0;
-  line-height: 1.2;
+  font-weight: 400;
   text-align: left;
-  word-break: break-word;
+  text-justify: inter-character;
+  /* 让混排文字的视觉基线接近 Office 的行框，保持原行距。 */
+  top: .12em;
+  letter-spacing: -0.002em;
+  text-autospace: no-autospace;
+  hanging-punctuation: allow-end;
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
-.ppt-nowrap .ppt-para {
-  white-space: pre;
-}
+.ppt-nowrap .ppt-para { white-space: pre }
 
-.ppt-para-empty {
-  height: calc(14 * 1.2 * var(--ppt-pt));
-}
-
-.ppt-run,
-.ppt-math {
+.ppt-run, .ppt-math, .ppt-bullet {
   font-size: calc(var(--pt, 14) * var(--ppt-pt));
 }
 
+.ppt-run[style*="font-weight:700"], .ppt-bullet[style*="font-weight:700"] {
+  -webkit-text-stroke: .012em;
+}
+
 .ppt-bullet {
-  font-size: calc(14 * var(--ppt-pt));
-  font-weight: 600;
-  color: #3b6db3;
+  position: absolute;
+  text-align: left;
+  white-space: nowrap;
 }
 
 .ppt-math {
@@ -2639,23 +2675,44 @@ button.stat-chip-btn.starred {
   border-radius: 0 6px 6px 0;
 }
 
-/* 全屏放映态 */
+/* 全屏时以原始宽高比居中，工具栏在顶部悬停或键盘聚焦时出现。 */
 .article-scroll:fullscreen,
 .ppt-deck-fullscreen {
-  background: #0f172a !important;
-  padding: 20px 32px !important;
+  background: #101114 !important;
+  padding: 0 !important;
 }
 
 .ppt-deck-fullscreen .article-container {
-  max-width: min(94vw, calc((100vh - 120px) * 16 / 9));
+  max-width: min(100vw, calc(100vh * 16 / 9));
 }
 
-.ppt-deck-fullscreen .doc-meta-banner {
+.ppt-deck-fullscreen .ppt-deck-container[data-view-mode="single"] {
+  height: 100vh;
+  justify-content: center;
+}
+
+.ppt-deck-fullscreen .doc-meta-banner,
+.ppt-deck-fullscreen .ppt-slide-card > h2,
+.ppt-deck-fullscreen .ppt-slide-notes,
+.ppt-deck-fullscreen .ppt-deck-info,
+.ppt-deck-fullscreen .ppt-mode-btn {
   display: none;
 }
 
-.ppt-deck-fullscreen .ppt-slide-card > h2 {
-  color: #f8fafc;
+.ppt-deck-fullscreen .ppt-slide-canvas {
+  outline: none;
+  box-shadow: none;
 }
 
-
+.ppt-deck-fullscreen .ppt-deck-toolbar {
+  position: fixed;
+  inset: 0 0 auto auto;
+  margin: 0;
+  opacity: 0;
+  transition: opacity .15s;
+}
+.ppt-deck-fullscreen .ppt-deck-toolbar:hover,
+.ppt-deck-fullscreen .ppt-deck-toolbar:has(:focus-visible) { opacity: 1; }
+@media (hover: none) {
+  .ppt-deck-fullscreen .ppt-deck-toolbar { opacity: .84; }
+}
