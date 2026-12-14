@@ -16,6 +16,17 @@
   }
 
   ready(function () {
+    var toggle = document.querySelector('.mode-switch');
+    if (toggle) {
+      var root = document.documentElement;
+      toggle.setAttribute('aria-pressed', root.dataset.mode === 'dark');
+      toggle.addEventListener('click', function () {
+        var dark = root.dataset.mode !== 'dark';
+        root.dataset.mode = dark ? 'dark' : 'light';
+        toggle.setAttribute('aria-pressed', dark);
+        try { localStorage.setItem('xuext-mode', root.dataset.mode); } catch (_) {}
+      });
+    }
     initArchiveFold();
     initPostTocFold();
     fixMarkdownArtifacts();

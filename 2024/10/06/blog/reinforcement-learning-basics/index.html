@@ -3,11 +3,16 @@
     
     <head>
     <meta charset="utf-8">
-    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <meta name="description" content="强化学习基础：从马尔可夫过程到 Q-learning" />
     <meta name="hexo-theme-A4" content="v1.9.6" />
     <link rel="alternate icon" type="image/webp" href="/img/man.jpg">
-    <title>Xuext</title>
+    <script>
+        try {
+            if (localStorage.getItem('xuext-mode') === 'dark') document.documentElement.dataset.mode = 'dark';
+        } catch (_) {}
+    </script>
+    <title>强化学习基础：从马尔可夫过程到 Q-learning · Xuext</title>
 
     
         
@@ -194,7 +199,6 @@ mjx-container[display="true"] + br {
     
     
     <body>
-        <script src="/js/darkmode-js.min.js"></script>
         
         
             <div class="left-toc-container">
@@ -210,47 +214,30 @@ mjx-container[display="true"] + br {
                     
 
 
-<div class="header">
-    <div class="header-container">
-        <a href="/" class="header-avatar-link">
-            <img alt="^-^" cache-control="max-age=86400" class="header-img" src="/img/man.jpg" />
-        </a>
-        <div class="header-content">
-            <a class="logo" href="/">Xuext</a> 
-            <span class="description">Beihang University</span> 
-        </div>
-    </div>
+<header class="mast">
+  <a class="brand" href="/">
+    <img src="/img/man.jpg" alt="" width="40" height="40">
+    Xuext
+  </a>
+  <nav class="site-links" aria-label="站内导航">
     
+      <a href="/" >首页</a>
     
-    <ul class="nav">
-        
-            
-            
-                <li><a href="/">首页</a></li>
-            
-        
-            
-            
-                <li><a href="/list/">⛰️文章</a></li>
-            
-        
-            
-            
-                <li><a href="/categories/">🌬️分类</a></li>
-            
-        
-            
-            
-                <li><a href="/papers/index.html">📚论文精读</a></li>
-            
-        
-            
-            
-                <li><a href="/lover/">💗💗</a></li>
-            
-        
-    </ul>
-</div> 
+      <a href="/list/" aria-current="page">文章</a>
+    
+      <a href="/categories/" >分类</a>
+    
+      <a href="/papers/index.html" >论文精读</a>
+    
+      <a href="/lover/" >生活</a>
+    
+  </nav>
+  <button type="button" class="mode-switch" aria-label="深色模式" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg>
+  </button>
+</header>
+
+ 
         
                     
                     
@@ -262,49 +249,14 @@ mjx-container[display="true"] + br {
                     
                         <div class="post-main">
     
-
+        <h1 class="post-main-title"  style="text-align: center">强化学习基础：从马尔可夫过程到 Q-learning</h1>
+        <div class="post-head-meta-center">
+            <span>更新于 2026-10-22</span>
+            <span>2.1k 字</span>
+            <span>阅读约 8 分钟</span>
+            <span id="busuanzi_container_page_pv"><span id="busuanzi_value_page_pv"></span> 次阅读</span>
+        </div>
     
-        
-            
-                <div class="post-main-title" style="text-align: center;">
-                    强化学习基础：从马尔可夫过程到 Q-learning
-                </div>
-            
-        
-      
-    
-
-    
-
-        
-            <div class="post-head-meta-center">
-        
-                
-                    <span>最近更新：2026-10-22</span> 
-                
-                
-                    
-                        &nbsp; | &nbsp;
-                    
-                     <span>字数总计：2.1k</span>
-                
-                
-                    
-                        &nbsp; | &nbsp;
-                    
-                    <span>阅读估时：8分钟</span>
-                
-                
-                    
-                        &nbsp; | &nbsp;
-                    
-                    <span id="busuanzi_container_page_pv">
-                        阅读量：<span id="busuanzi_value_page_pv"></span>次
-                    </span>
-                
-            </div>
-    
-
     <div class="post-md">
         
             
@@ -474,6 +426,7 @@ mjx-container[display="true"] + br {
 <li>Watkins and Dayan, <a target="_blank" rel="noopener" href="https://doi.org/10.1007/BF00992698">Q-learning</a>, Machine Learning, 1992。</li>
 </ul>
 </div>
+        
     </div>
 
     <div class="post-meta">
@@ -553,31 +506,20 @@ mjx-container[display="true"] + br {
                                       
                     
                     
-                    <div class="footer">
+                    
+<div class="footer">
+    <span>© 2001-2026 Xuext
     
-        <span> 
-            © 2001-2026 Xuext 
-
-            
-                
-
-            
-        </span>
-       
-    
+    </span>
 </div>
-
-
-
-<!--这是指一条线往下的内容-->
 <div class="footer-last">
+    <span>🌊看过大海的人不会忘记海的广阔🌊</span>
     
-            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
-            
-                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
-            
+        <span class="footer-last-span-right">由 <a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/">Hexo</a> 和 <a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">A4</a> 驱动</span>
     
 </div>
+
+
 
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
@@ -637,7 +579,7 @@ mjx-container[display="true"] + br {
 
 <script type="text/javascript">
      
-    if (typeof lightGallery !== "undefined") {
+    if (typeof lightGallery !== "undefined" && document.getElementsByClassName('.article-gallery').length) {
         var options1 = {
             selector: '.gallery-item',
             plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager], // 启用插件
@@ -657,7 +599,16 @@ mjx-container[display="true"] + br {
 </script>
 
 
-    <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> 
+
+
+<script>
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+        const counter = document.createElement('script');
+        counter.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+        document.head.appendChild(counter);
+    }
+</script>
+
 
                 </div>
             

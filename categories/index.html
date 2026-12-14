@@ -3,10 +3,15 @@
     
     <head>
     <meta charset="utf-8">
-    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <meta name="description" content="categories" />
     <meta name="hexo-theme-A4" content="v1.9.6" />
     <link rel="alternate icon" type="image/webp" href="/img/man.jpg">
+    <script>
+        try {
+            if (localStorage.getItem('xuext-mode') === 'dark') document.documentElement.dataset.mode = 'dark';
+        } catch (_) {}
+    </script>
     <title>Xuext</title>
 
     
@@ -82,7 +87,6 @@
     
     
     <body>
-        <script src="/js/darkmode-js.min.js"></script>
         
         
             <div class="left-toc-container">
@@ -98,57 +102,36 @@
                     
 
 
-<div class="header">
-    <div class="header-container">
-        <a href="/" class="header-avatar-link">
-            <img alt="^-^" cache-control="max-age=86400" class="header-img" src="/img/man.jpg" />
-        </a>
-        <div class="header-content">
-            <a class="logo" href="/">Xuext</a> 
-            <span class="description">Beihang University</span> 
-        </div>
-    </div>
+<header class="mast">
+  <a class="brand" href="/">
+    <img src="/img/man.jpg" alt="" width="40" height="40">
+    Xuext
+  </a>
+  <nav class="site-links" aria-label="站内导航">
     
+      <a href="/" >首页</a>
     
-    <ul class="nav">
-        
-            
-            
-                <li><a href="/">首页</a></li>
-            
-        
-            
-            
-                <li><a href="/list/">⛰️文章</a></li>
-            
-        
-            
-            
-                <li class="active"><i>
-                    
-                        <a href="/categories/">🌬️分类</a>
-                    
-                </i></li>
-            
-        
-            
-            
-                <li><a href="/papers/index.html">📚论文精读</a></li>
-            
-        
-            
-            
-                <li><a href="/lover/">💗💗</a></li>
-            
-        
-    </ul>
-</div> 
+      <a href="/list/" >文章</a>
+    
+      <a href="/categories/" aria-current="page">分类</a>
+    
+      <a href="/papers/index.html" >论文精读</a>
+    
+      <a href="/lover/" >生活</a>
+    
+  </nav>
+  <button type="button" class="mode-switch" aria-label="深色模式" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg>
+  </button>
+</header>
+
+ 
         
                     
                     
                             <div class="categories-page">
   <div class="categories-header">
-    <h2 class="categories-title"><span class="darkmode-ignore">🔖</span> 文章分类</h2>
+    <h2 class="categories-title">文章分类</h2>
     <span class="categories-subtitle">共 22 个分类 · 22 篇文章</span>
   </div>
 
@@ -280,7 +263,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/Gaussian-Splatting/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>Gaussian Splatting</span>
           </a>
           <span class="category-card-badge">2 篇</span>
@@ -306,7 +289,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/GS/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>GS</span>
           </a>
           <span class="category-card-badge">2 篇</span>
@@ -332,7 +315,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/Config/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>Config</span>
           </a>
           <span class="category-card-badge">2 篇</span>
@@ -358,7 +341,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>具身智能</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -378,7 +361,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/%E6%B1%82%E8%81%8C/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>求职</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -398,7 +381,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>深度学习</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -418,7 +401,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/Vue/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>Vue</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -438,7 +421,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/PyTorch/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>PyTorch</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -458,7 +441,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/Linux/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>Linux</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -478,7 +461,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/%E8%AE%A1%E7%AE%97%E6%9C%BA%E8%A7%86%E8%A7%89/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>计算机视觉</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -498,7 +481,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/OpenGL/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>OpenGL</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -518,7 +501,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/NeRF/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>NeRF</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -538,7 +521,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/%E6%95%B0%E5%AD%A6/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>数学</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -558,7 +541,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/%E6%95%B0%E5%80%BC%E8%AE%A1%E7%AE%97/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>数值计算</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -578,7 +561,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/Transformer/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>Transformer</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -598,7 +581,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/RL/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>RL</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -618,7 +601,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/%E7%AE%97%E6%B3%95/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>算法</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -638,7 +621,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/%E4%BF%A1%E5%8F%B7%E5%A4%84%E7%90%86/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>信号处理</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -658,7 +641,7 @@
       <div class="category-card">
         <div class="category-card-head">
           <a class="category-card-title" href="/categories/CUDA/">
-            <span class="category-folder-icon">📂</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="var(--accent)" stroke-width="1.7"><path d="M2 6a2 2 0 0 1 2-2h5l3 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2Z"/></svg>
             <span>CUDA</span>
           </a>
           <span class="category-card-badge">1 篇</span>
@@ -685,31 +668,20 @@
                     <!--说明是文章post页面-->
                     
                     
-                    <div class="footer">
+                    
+<div class="footer">
+    <span>© 2001-2026 Xuext
     
-        <span> 
-            © 2001-2026 Xuext 
-
-            
-                
-
-            
-        </span>
-       
-    
+    </span>
 </div>
-
-
-
-<!--这是指一条线往下的内容-->
 <div class="footer-last">
+    <span>🌊看过大海的人不会忘记海的广阔🌊</span>
     
-            <span>🌊看过大海的人不会忘记海的广阔🌊</span>
-            
-                <span class="footer-last-span-right"><i>本站由<a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/index.html">Hexo</a>驱动｜使用<a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">Hexo-theme-A4</a>主题</i></span>
-            
+        <span class="footer-last-span-right">由 <a target="_blank" rel="noopener" href="https://hexo.io/zh-cn/">Hexo</a> 和 <a target="_blank" rel="noopener" href="https://github.com/HiNinoJay/hexo-theme-A4">A4</a> 驱动</span>
     
 </div>
+
+
 
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
@@ -769,7 +741,7 @@
 
 <script type="text/javascript">
      
-    if (typeof lightGallery !== "undefined") {
+    if (typeof lightGallery !== "undefined" && document.getElementsByClassName('.article-gallery').length) {
         var options1 = {
             selector: '.gallery-item',
             plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager], // 启用插件
@@ -789,7 +761,16 @@
 </script>
 
 
-    <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> 
+
+
+<script>
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+        const counter = document.createElement('script');
+        counter.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+        document.head.appendChild(counter);
+    }
+</script>
+
 
                 </div>
             

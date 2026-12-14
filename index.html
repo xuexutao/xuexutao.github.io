@@ -3,10 +3,15 @@
     
     <head>
     <meta charset="utf-8">
-    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport" />
+    <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport" />
     <meta name="description" content="" />
     <meta name="hexo-theme-A4" content="v1.9.6" />
     <link rel="alternate icon" type="image/webp" href="/img/man.jpg">
+    <script>
+        try {
+            if (localStorage.getItem('xuext-mode') === 'dark') document.documentElement.dataset.mode = 'dark';
+        } catch (_) {}
+    </script>
     <title>Xuext</title>
 
     
@@ -194,7 +199,6 @@ mjx-container[display="true"] + br {
     
     
     <body>
-        <script src="/js/darkmode-js.min.js"></script>
         
         
             <div class="left-toc-container">
@@ -207,285 +211,126 @@ mjx-container[display="true"] + br {
             
             
                 <div class="shadow-drop-2-bottom index-main">
-                    <!-- 这个header就是特指index的头部 -->
+                    <header class="mast">
+  <a class="brand" href="/">
+    <img src="/img/man.jpg" alt="" width="40" height="40">
+    Xuext
+  </a>
+  <nav class="site-links" aria-label="站内导航">
+    
+      <a href="/" aria-current="page">首页</a>
+    
+      <a href="/list/" >文章</a>
+    
+      <a href="/categories/" >分类</a>
+    
+      <a href="/papers/index.html" >论文精读</a>
+    
+      <a href="/lover/" >生活</a>
+    
+  </nav>
+  <button type="button" class="mode-switch" aria-label="深色模式" aria-pressed="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg>
+  </button>
+</header>
 
-
-
-    <div class="index-hero" style="text-align: center;"> 
-
-        <div class="index-avatar-wrap">
-            <img class="index-avatar" src="/img/man.jpg" alt="Xuext" />
-        </div>
-        <a class="index-logo" href="/">Xuext</a>
+                    
+<main class="home">
+  <section class="intro">
+    <div>
+      <h1>你好，我是 <strong>Xuext</strong></h1>
+      <p>北京航空航天大学研究生，研究方向是立体视觉。<br>在这里分享三维重建、具身智能和深度学习笔记。</p>
+      <div class="contacts">
         
-            <div class="index-subtitle">Beihang University · 北京航空航天大学｜研究生｜立体视觉</div>
+          <a target="_blank" rel="noopener" href="https://github.com/xuexutao">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 1a11.2 11.2 0 0 0-3.54 21.82c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.64-1.25-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.71 2.63 1.22 3.27.93.1-.72.39-1.22.71-1.5-2.49-.28-5.12-1.25-5.12-5.54 0-1.23.44-2.23 1.16-3.02-.11-.28-.5-1.43.12-2.98 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.62 0c2.14-1.45 3.08-1.15 3.08-1.15.62 1.55.23 2.7.12 2.98.72.79 1.16 1.79 1.16 3.02 0 4.3-2.63 5.25-5.13 5.53.4.35.76 1.03.76 2.08v3.1c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 1Z"/></svg>
+            GitHub
+          </a>
         
-        <div class="index-menu-bar"> 
-            
-                
-                    <span class="index-menu-item active">首页</span>
-                
-            
-                
-                    <a class="index-menu-item" href="/list/">⛰️文章</a>
-                
-            
-                
-                    <a class="index-menu-item" href="/categories/">🌬️分类</a>
-                
-            
-                
-                    <a class="index-menu-item" href="/papers/index.html">📚论文精读</a>
-                
-            
-                
-                    <a class="index-menu-item" href="/lover/">💗💗</a>
-                
-            
-        </div>
+        
+          <a href="mailto:xuexutao0120@gmail.com">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg> 邮箱
+          </a>
+        
+      </div>
     </div>
-
-                    <div class="post-main index-content-wrap">
-    
-    
-       
-       
-       
-            <div class="post-md index-post-md">
-                <div class=".article-gallery"><p>首页就先占个坑吧，以后再写</p>
-<p>放上我的头像吧 😄</p>
-<p>👋 有点不像情侣头像的情侣头像 👋</p>
-<p><a href="index/weixin.png" class="gallery-item" style="box-shadow: none;"> <img src="index/weixin.png" style = "border-radius: 20px; box-shadow: 0px 5px 5px rgba(0, 0, 0, 0.5);"></a> </img></p>
-<p style="text-align : center;">
-@ 不爱恰西瓜 🤝 @ 洛希极限
-</p>
-<p>爆个照骗</p>
-<p><a href="index/image2.jpg" class="gallery-item" style="box-shadow: none;"> <img src="index/image2.jpg" style = " width: 40% ;border-radius: 20px; box-shadow: 0px 5px 5px rgba(0, 0, 0, 0.5);"></a> </img></p>
-</div>
-            </div>
-    
-
-    
-    
-        <div class="index-recent-section">
-            <div class="index-section-header">
-                <span class="index-section-title">✨ 近期文章</span>
-                <a class="index-section-more" href="/list/">查看全部 (22) →</a>
-            </div>
-            <ul class="index-recent-list">
-                
-                    
-                    <li class="index-recent-item">
-                        <a class="index-recent-link" href="/2026/11/05/blog_2026/VLA%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD75%E9%81%93%E9%AB%98%E9%A2%91%E9%9D%A2%E8%AF%95%E9%A2%98%E8%AF%A6%E8%A7%A3/">
-                            <span class="index-recent-name">VLA 具身智能 75 道高频面试题详解</span>
-                            <span class="index-recent-meta">
-                                
-                                    <span class="index-recent-cat">具身智能</span>
-                                
-                                <span class="index-recent-date">2026-11-05</span>
-                            </span>
-                        </a>
-                    </li>
-                
-                    
-                    <li class="index-recent-item">
-                        <a class="index-recent-link" href="/2026/10/25/blog_2026/%E5%8D%8E%E4%B8%BA%E6%9C%BA%E8%80%83AI%E6%96%B9%E5%90%91%E7%AC%94%E8%AF%95%E9%A2%98/">
-                            <span class="index-recent-name">华为机考 AI 方向笔试题（9 月 9 日）</span>
-                            <span class="index-recent-meta">
-                                
-                                    <span class="index-recent-cat">求职</span>
-                                
-                                <span class="index-recent-date">2026-10-25</span>
-                            </span>
-                        </a>
-                    </li>
-                
-                    
-                    <li class="index-recent-item">
-                        <a class="index-recent-link" href="/2026/10/23/blog_2026/%E6%9D%A1%E4%BB%B6%E6%B3%A8%E5%85%A5/">
-                            <span class="index-recent-name">条件注入</span>
-                            <span class="index-recent-meta">
-                                
-                                    <span class="index-recent-cat">深度学习</span>
-                                
-                                <span class="index-recent-date">2026-10-23</span>
-                            </span>
-                        </a>
-                    </li>
-                
-                    
-                    <li class="index-recent-item">
-                        <a class="index-recent-link" href="/2024/11/05/blog/3dgs-source-code-analysis/">
-                            <span class="index-recent-name">3DGS 源码解析：梯度统计、增密与优化器状态</span>
-                            <span class="index-recent-meta">
-                                
-                                    <span class="index-recent-cat">Gaussian Splatting</span>
-                                
-                                <span class="index-recent-date">2024-11-05</span>
-                            </span>
-                        </a>
-                    </li>
-                
-                    
-                    <li class="index-recent-item">
-                        <a class="index-recent-link" href="/2024/11/03/blog/vue3-login-page/">
-                            <span class="index-recent-name">Vue 3 登录页实战：Vite、Vue Router、Element Plus 与 Axios</span>
-                            <span class="index-recent-meta">
-                                
-                                    <span class="index-recent-cat">Vue</span>
-                                
-                                <span class="index-recent-date">2024-11-03</span>
-                            </span>
-                        </a>
-                    </li>
-                
-                    
-                    <li class="index-recent-item">
-                        <a class="index-recent-link" href="/2024/11/03/blog/pytorch-cpp-cuda-extension/">
-                            <span class="index-recent-name">PyTorch C++/CUDA Extension 教程</span>
-                            <span class="index-recent-meta">
-                                
-                                    <span class="index-recent-cat">PyTorch</span>
-                                
-                                <span class="index-recent-date">2024-11-03</span>
-                            </span>
-                        </a>
-                    </li>
-                
-            </ul>
-        </div>
-    
-</div> 
-                    <div class="footer">
-    
-</div>
-
-
-    <div class="footer-last-without-line">
-        
-        <span>本站总字数：78.5k</span>
-        
-        
-            <div class="footer-last-span-right">
-        
-        
-                <span id="busuanzi_container_site_pv" class="">
-                    本站总访问：<span id="busuanzi_value_site_pv"></span>次
-                </span>
-            </div>
-        
+    <img class="terrain" src="/img/terrain.svg" width="480" height="264" alt="">
+  </section>
+  <a class="library" href="/papers/index.html">
+    <span class="book"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 3.8 2 4.8v14c3-1 7-.8 10 1.2 3-2 7-2.2 10-1.2v-14C19 3.8 15 4 12 6Zm0 0v14"/></svg></span>
+    <span><b>论文精读</b><small>收录 313 篇论文，涵盖 7 个研究方向</small></span>
+    <span class="library-action"><span>浏览论文库</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
+  </a>
+  <section class="latest">
+    <div class="latest-heading">
+      <h2>近期文章</h2>
+      <a href="/list/">全部 22 篇 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>
     </div>
-
-
-<!--这是指一条线往下的内容-->
-<div class="footer-last">
-    
-         
-            
-                
-                <span class="index-footer-last-span">Email:<a href="mailto:xuexutao0120@gmail.com" title="xuexutao0120@gmail.com">xuexutao0120@gmail.com</a></span>
-            
-        
-    
-</div>
-
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
-    <!--目录-->
-    
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui/1.12.1/jquery-ui.min.js" type="text/javascript" ></script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.tocify/1.9.0/javascripts/jquery.tocify.min.js" type="text/javascript" ></script>
-        
-<script src="/js/toc.js"></script>
-
-    
-
-    
-<script src="/js/randomHeaderContent.js"></script>
-
-    <!--回到顶部按钮-->
-    
-        
-<script src="/js/returnToTop.js"></script>
-
-    
-
-    
-        
-<script src="/js/returnToLastPage.js"></script>
-
-    
-
-
-
-
-
-<script src="/js/lightgallery/lightgallery.umd.min.js"></script>
-
-
-
-<script src="/js/lightgallery/plugins/lg-thumbnail.umd.min.js"></script>
-
-
-
-<script src="/js/lightgallery/plugins/lg-fullscreen.umd.min.js"></script>
-
-
-<script src="/js/lightgallery/plugins/lg-autoplay.umd.min.js"></script>
-
-
-<script src="/js/lightgallery/plugins/lg-zoom.umd.min.js"></script>
-
-
-<script src="/js/lightgallery/plugins/lg-rotate.umd.min.js"></script>
-
-
-<script src="/js/lightgallery/plugins/lg-paper.umd.min.js"></script>
+    <ul>
+      
+        <li><a href="/2026/11/05/blog_2026/VLA%E5%85%B7%E8%BA%AB%E6%99%BA%E8%83%BD75%E9%81%93%E9%AB%98%E9%A2%91%E9%9D%A2%E8%AF%95%E9%A2%98%E8%AF%A6%E8%A7%A3/">
+          <span class="entry-title">VLA 具身智能 75 道高频面试题详解</span>
+          <span class="entry-topic">具身智能</span>
+          <time datetime="2026-11-05">2026-11-05</time>
+        </a></li>
+      
+        <li><a href="/2026/10/25/blog_2026/%E5%8D%8E%E4%B8%BA%E6%9C%BA%E8%80%83AI%E6%96%B9%E5%90%91%E7%AC%94%E8%AF%95%E9%A2%98/">
+          <span class="entry-title">华为机考 AI 方向笔试题（9 月 9 日）</span>
+          <span class="entry-topic">求职</span>
+          <time datetime="2026-10-25">2026-10-25</time>
+        </a></li>
+      
+        <li><a href="/2026/10/23/blog_2026/%E6%9D%A1%E4%BB%B6%E6%B3%A8%E5%85%A5/">
+          <span class="entry-title">条件注入</span>
+          <span class="entry-topic">深度学习</span>
+          <time datetime="2026-10-23">2026-10-23</time>
+        </a></li>
+      
+        <li><a href="/2024/11/05/blog/3dgs-source-code-analysis/">
+          <span class="entry-title">3DGS 源码解析：梯度统计、增密与优化器状态</span>
+          <span class="entry-topic">Gaussian Splatting</span>
+          <time datetime="2024-11-05">2024-11-05</time>
+        </a></li>
+      
+        <li><a href="/2024/11/03/blog/vue3-login-page/">
+          <span class="entry-title">Vue 3 登录页实战：Vite、Vue Router、Element Plus 与 Axios</span>
+          <span class="entry-topic">Vue</span>
+          <time datetime="2024-11-03">2024-11-03</time>
+        </a></li>
+      
+        <li><a href="/2024/11/03/blog/pytorch-cpp-cuda-extension/">
+          <span class="entry-title">PyTorch C++/CUDA Extension 教程</span>
+          <span class="entry-topic">PyTorch</span>
+          <time datetime="2024-11-03">2024-11-03</time>
+        </a></li>
+      
+    </ul>
+  </section>
+</main>
+ 
+                    
+<footer class="home-foot">
+    <span>© 2001-2026 Xuext</span>
+    <span>共 78.5k 字</span>
+    <span id="busuanzi_container_site_pv">访问 <span id="busuanzi_value_site_pv"></span> 次</span>
+</footer>
 
 
 
 
-<script type="text/javascript">
-     
-    if (typeof lightGallery !== "undefined") {
-        var options1 = {
-            selector: '.gallery-item',
-            plugins: [lgThumbnail, lgFullscreen, lgAutoplay, lgZoom, lgRotate, lgPager], // 启用插件
-            thumbnail: true,          // 显示缩略图
-            zoom: true,               // 启用缩放功
-            rotate: true,             // 启用旋转功能能
-            autoplay: true,        // 启用自动播放功能
-            fullScreen: true,      // 启用全屏功能
-            pager: false, //页码,
-            zoomFromOrigin: true,   // 从原始位置缩放
-            actualSize: true,       // 启用查看实际大小的功能
-            enableZoomAfter: 300,    // 延迟缩放，确保图片加载完成后可缩放
-        };
-        lightGallery(document.getElementsByClassName('.article-gallery')[0], options1); // 修复选择器
+
+<script>
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+        const counter = document.createElement('script');
+        counter.src = 'https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js';
+        document.head.appendChild(counter);
     }
-    
 </script>
 
 
-    <script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script> 
-
                 </div>
             
             
-                <!-- 回到顶部的按钮-->  
-                <div class="progress-wrap shadow-drop-2-bottom">
-                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
-                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
-                    </svg>
-                </div>
-            
-            
-                <!-- 返回的按钮-->  
-                <div class="return-to-last-progress-wrap shadow-drop-2-bottom">
-                    <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
-                        <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"/>
-                    </svg>
-                </div>
             
     <!-- hexo injector body_end start --><script src="/js/custom.js"></script><!-- hexo injector body_end end --></body>
 </html>
