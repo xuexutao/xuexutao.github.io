@@ -2526,9 +2526,24 @@ button.stat-chip-btn.starred {
   font-display: swap;
 }
 
+.article-container:has(.ppt-deck-container) { max-width: none; }
+.article-container:has(.ppt-deck-container) > .doc-meta-banner,
+.ppt-deck-toolbar,
+.markdown-rendered .ppt-slide-card > h2 {
+  width: min(100%, var(--reading-width));
+  margin-inline: auto;
+}
+.ppt-slide-window {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  padding-block: 1px;
+}
+.ppt-deck-fullscreen .ppt-slide-window { padding: 0; }
 .ppt-slide-canvas {
   position: relative;
-  width: 100%;
+  width: calc(min(100%, var(--reading-width)) * var(--ppt-zoom, 1));
+  margin-inline: auto;
   aspect-ratio: var(--slide-ratio, 16 / 9);
   background: #ffffff;
   color: #000;
@@ -2661,11 +2676,11 @@ button.stat-chip-btn.starred {
 }
 
 .ppt-deck-fullscreen .article-container {
-  max-width: min(100vw, calc(100vh * var(--deck-ratio, 1.777778)));
+  --reading-width: min(100vw, calc(100vh * var(--deck-ratio, 1.777778)));
 }
 
 .ppt-deck-fullscreen .ppt-deck-container[data-view-mode="single"] {
-  height: 100vh;
+  min-height: 100vh;
   justify-content: center;
 }
 
@@ -2710,12 +2725,65 @@ button.stat-chip-btn.starred {
 .ppt-jump input { width: 4em; text-align: center; font-variant-numeric: tabular-nums; }
 .ppt-filter { position: sticky; top: -18px; background: var(--bg-surface); z-index: 1; padding: 6px 0; }
 .ppt-filter input { font-size: 13px; width: 100%; }
-.ppt-group summary { font-size: 13px; padding: 8px 4px; cursor: pointer; color: var(--text-heading); font-weight: 600; overflow-wrap: anywhere; }
-.ppt-group small { float: right; color: var(--text-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
-.ppt-group .current summary { color: var(--accent); }
-.ppt-group button:where(:not([hidden])) { display: block; text-align: left; width: 100%; background: none; border: none; border-left: 2px solid transparent; }
-.ppt-group .toc-item:hover { background: var(--bg-hover); }
-.ppt-group .toc-item.active { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); }
+.ppt-group {
+  --section-ink: color-mix(in srgb, var(--section-color) 54%, var(--text-heading));
+  --section-wash: color-mix(in srgb, var(--section-color) 12%, var(--bg-surface));
+  border-radius: 6px;
+  margin: 2px 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.ppt-group details[open] {
+  background: color-mix(in srgb, var(--section-color) 4%, var(--bg-surface));
+  padding-bottom: 4px;
+}
+.ppt-group summary {
+  font-size: 13px;
+  padding: 8px;
+  cursor: pointer;
+  color: var(--section-ink);
+  background: var(--section-wash);
+  border-left: 3px solid var(--section-color);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ppt-group small { float: right; font-weight: 450; font-variant-numeric: tabular-nums; }
+.ppt-group .current summary, .ppt-group summary:hover {
+  background: color-mix(in srgb, var(--section-color) 19%, var(--bg-surface));
+}
+.ppt-group button:where(:not([hidden])) { display: block; text-align: left; width: 100%; background: none; border: none; border-left: 3px solid transparent; border-radius: 0; }
+.ppt-group .toc-item:hover { background: var(--section-wash); }
+.ppt-group .toc-item.active { color: var(--section-ink); border-left-color: var(--section-color); background: var(--section-wash); }
+.ppt-zoom {
+  display: inline-flex;
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.ppt-zoom button {
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  color: var(--text-main);
+  font: 17px var(--font-sans);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+}
+.ppt-zoom button:nth-child(2) {
+  width: 51px;
+  font-size: 12px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  border-inline: 1px solid var(--border-color);
+}
+.ppt-zoom button:hover:not(:disabled) { background: var(--bg-hover); }
+.ppt-zoom button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ppt-zoom button:disabled { opacity: .35; cursor: default; }
+.ppt-enlarged .ppt-native img { pointer-events: none; }
+.ppt-enlarged .ppt-native { cursor: grab; user-select: none; }
+.ppt-enlarged .ppt-native.is-dragging { cursor: grabbing; }
 .ppt-empty { font-size: 13px; color: var(--text-muted); padding: 8px; }
 .ppt-native { display: none; position: absolute; inset: 0; }
 [data-render="native"] .ppt-slide-canvas:not(.ppt-no-preview) .ppt-native { display: block; }
@@ -2743,7 +2811,7 @@ button.stat-chip-btn.starred {
   object-fit: fill;
 }
 .markdown-rendered .ppt-native img { cursor: default; }
-.ppt-deck-fullscreen .ppt-deck-toolbar { max-width: 100vw; }
+.ppt-deck-fullscreen .ppt-deck-toolbar { width: fit-content; max-width: 100vw; }
 @media (max-width: 768px) {
   .ppt-deck-toolbar .btn { padding: 5px 6px; font-size: 12px; }
   .ppt-deck-controls { gap: 4px; }

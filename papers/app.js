@@ -1169,6 +1169,10 @@
         } catch (_) { /* Use the basic OMML markup already in the document. */ }
       });
       canvas.appendChild(stage);
+      const frame = document.createElement('div');
+      frame.className = 'ppt-slide-window';
+      canvas.replaceWith(frame);
+      frame.appendChild(canvas);
     });
 
     fitPptText(container);
@@ -1220,14 +1224,98 @@
     return best;
   }
 
+  function initPptZoom(deck) {
+    const { container, toolbar, cards } = deck;
+    const controls = document.createElement('div');
+    controls.className = 'ppt-zoom';
+    controls.setAttribute('role', 'group');
+    controls.setAttribute('aria-label', '幻灯片缩放');
+    controls.innerHTML =
+      '<button type="button" title="缩小" aria-label="缩小">−</button>' +
+      '<button type="button" title="恢复 100%" aria-live="polite">100%</button>' +
+      '<button type="button" title="放大" aria-label="放大">+</button>';
+    toolbar.querySelector('.ppt-deck-controls').after(controls);
+    const [minus, reset, plus] = controls.children;
+    controls.title = '按住 Ctrl 或 ⌘ 滚动缩放，点击百分比复位';
+    const levels = [50, 75, 90, 100, 110, 125, 150, 175, 200, 250, 300];
+    let zoom = 100;
+
+    function changeZoom(direction, event) {
+      const next = direction ? levels[levels.indexOf(zoom) + direction] : 100;
+      if (!next || next === zoom) return;
+      const canvas = event ? event.target.closest('.ppt-slide-canvas') :
+        cards[deck.currentIdx - 1].querySelector('.ppt-slide-canvas');
+      const frame = canvas.parentElement;
+      // Keep the same point in view even as every earlier slide changes height.
+      const before = canvas.getBoundingClientRect();
+      const viewport = el.scroll.getBoundingClientRect();
+      const top = document.fullscreenElement === el.scroll ? viewport.top : toolbar.getBoundingClientRect().bottom;
+      const middle = (Math.max(top, before.top) + Math.min(viewport.bottom, before.bottom)) / 2;
+      const keepTop = !document.fullscreenElement && before.top >= top;
+      const y = event ? event.clientY : (keepTop ? before.top : middle);
+      const x = event ? event.clientX : frame.getBoundingClientRect().left + frame.clientWidth / 2;
+      const relativeX = (x - before.left) / before.width;
+      const relativeY = (y - before.top) / before.height;
+
+      zoom = next;
+      reset.textContent = zoom + '%';
+      minus.disabled = zoom === levels[0];
+      plus.disabled = zoom === levels[levels.length - 1];
+      container.style.setProperty('--ppt-zoom', zoom / 100);
+      container.classList.toggle('ppt-enlarged', zoom > 100);
+      const after = canvas.getBoundingClientRect();
+      frame.scrollLeft += after.left + relativeX * after.width - x;
+      applyInstantScrollTop(el.scroll.scrollTop + after.top + relativeY * after.height - y);
+    }
+    minus.onclick = () => changeZoom(-1);
+    reset.onclick = () => changeZoom(0);
+    plus.onclick = () => changeZoom(1);
+
+    let wheelDelta = 0, lastWheel = 0;
+    container.addEventListener('wheel', function (event) {
+      if (!(event.ctrlKey || event.metaKey) || !event.target.closest('.ppt-slide-canvas')) return;
+      event.preventDefault();
+      if (event.timeStamp - lastWheel > 180 || event.deltaY * wheelDelta < 0) wheelDelta = 0;
+      lastWheel = event.timeStamp;
+      wheelDelta += event.deltaY * (event.deltaMode ? 20 : 1);
+      if (Math.abs(wheelDelta) >= 30) {
+        changeZoom(-Math.sign(wheelDelta), event);
+        wheelDelta = 0;
+      }
+    }, { passive: false });
+
+    // Keep text selection and native touch scrolling available in the reading view.
+    container.addEventListener('pointerdown', function (event) {
+      if (event.button !== 0 || event.pointerType !== 'mouse' || zoom <= 100) return;
+      const preview = event.target.closest('.ppt-native');
+      if (!preview) return;
+      event.preventDefault();
+      const frame = preview.closest('.ppt-slide-window');
+      const left = frame.scrollLeft, top = el.scroll.scrollTop;
+      preview.setPointerCapture(event.pointerId);
+      preview.classList.add('is-dragging');
+      function move(e) {
+        frame.scrollLeft = left + event.clientX - e.clientX;
+        el.scroll.scrollTo({ top: top + event.clientY - e.clientY, behavior: 'instant' });
+      }
+      preview.addEventListener('pointermove', move);
+      preview.addEventListener('lostpointercapture', function () {
+        preview.classList.remove('is-dragging');
+        preview.removeEventListener('pointermove', move);
+      }, { once: true });
+    });
+  }
+
   function buildPptToc(deck) {
     el.tocList.innerHTML = '<li class="ppt-filter"><input type="search" aria-label="搜索幻灯片" placeholder="搜索节、页码或正文"></li>';
     const filter = el.tocList.querySelector('input');
     const rows = [];
     el.tocPane.scrollTop = 0;
-    deck.sections.forEach(function (section) {
+    const colors = ['#6385ac', '#4e907e', '#9276ac', '#b28350', '#b37184', '#829450', '#508fa4', '#ad7661'];
+    deck.sections.forEach(function (section, i) {
       const group = document.createElement('li');
       group.className = 'ppt-group';
+      group.style.setProperty('--section-color', colors[i] || 'hsl(' + Math.round(i * 137.508 % 360) + ' 24% 53%)');
       const pages = section.pages;
       const first = pages[0], last = pages[pages.length - 1];
       const range = !first ? '空节' : first === last ? 'P' + first.page : 'P' + first.page + '–' + last.page;
@@ -1395,6 +1483,7 @@
       modeBtns: modeBtns
     };
     toolbar._pptState = pptState;
+    initPptZoom(pptState);
 
     function syncPptUi() {
       if (!pptState) return;
@@ -1437,9 +1526,8 @@
       const clamped = Math.max(1, Math.min(pptState.total, idx));
       pptState.currentIdx = clamped;
       syncPptUi();
-      if (pptState.mode === 'scroll' && pptState.cards[clamped - 1]) {
-        alignSlide();
-      }
+      if (pptState.mode === 'scroll') alignSlide();
+      else applyInstantScrollTop(0);
     };
 
     pptState.setMode = function (newMode) {
@@ -2967,6 +3055,7 @@
     }
 
     if (e.target.closest?.('#pptDeckToolbar input, #pptDeckToolbar select, .ppt-filter input')) return;
+    if (e.key === ' ' && e.target.closest?.('.ppt-zoom button, .ppt-group button, .ppt-group summary')) return;
     // 8. PPT 单页模式或全屏放映下：支持 ← / → 键翻页
     if (pptState && (pptState.mode === 'single' || document.fullscreenElement === el.scroll) && el.article.contains(pptState.container)) {
       if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowUp')) {
