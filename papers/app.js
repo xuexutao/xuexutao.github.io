@@ -1086,7 +1086,7 @@
       return;
     }
     const img = e.target.closest('.markdown-rendered img');
-    if (img) { el.lightboxImg.src = img.src; el.lightbox.classList.add('open'); }
+    if (img && !img.closest('.ppt-native')) { el.lightboxImg.src = img.src; el.lightbox.classList.add('open'); }
   });
   el.lightbox.addEventListener('click', function () { el.lightbox.classList.remove('open'); });
 
@@ -1160,7 +1160,14 @@
     container.querySelectorAll('.ppt-slide-canvas').forEach(function (canvas) {
       const stage = document.createElement('div');
       stage.className = 'ppt-slide-stage';
-      stage.append(...canvas.childNodes);
+      stage.append(...Array.from(canvas.childNodes).filter(node => !node.classList?.contains('ppt-native')));
+      stage.querySelectorAll('.ppt-math[data-tex]').forEach(function (node) {
+        if (!window.katex) return;
+        try {
+          const tex = decodeURIComponent(node.dataset.tex);
+          node.innerHTML = window.katex.renderToString(tex, { throwOnError: true, trust: false });
+        } catch (_) { /* Use the basic OMML markup already in the document. */ }
+      });
       canvas.appendChild(stage);
     });
 
@@ -1198,6 +1205,101 @@
     });
   }
 
+  function pptVisiblePage(deck) {
+    const viewport = el.scroll.getBoundingClientRect();
+    const top = Math.max(viewport.top, deck.toolbar.getBoundingClientRect().bottom);
+    let best = deck.currentIdx, area = 0;
+    deck.cards.forEach(function (card, i) {
+      const rect = card.querySelector('.ppt-slide-canvas').getBoundingClientRect();
+      const visible = Math.min(viewport.bottom, rect.bottom) - Math.max(top, rect.top);
+      if (visible > area + 1 || (visible > 0 && Math.abs(visible - area) <= 1 && i + 1 === deck.currentIdx)) {
+        area = visible;
+        best = i + 1;
+      }
+    });
+    return best;
+  }
+
+  function buildPptToc(deck) {
+    el.tocList.innerHTML = '<li class="ppt-filter"><input type="search" aria-label="搜索幻灯片" placeholder="搜索节、页码或正文"></li>';
+    const filter = el.tocList.querySelector('input');
+    const rows = [];
+    el.tocPane.scrollTop = 0;
+    deck.sections.forEach(function (section) {
+      const group = document.createElement('li');
+      group.className = 'ppt-group';
+      const pages = section.pages;
+      const first = pages[0], last = pages[pages.length - 1];
+      const range = !first ? '空节' : first === last ? 'P' + first.page : 'P' + first.page + '–' + last.page;
+      group.innerHTML = '<details><summary><span>' + E(section.name) + '</span><small>' + range + '</small></summary></details>';
+      const details = group.firstChild;
+      section.details = details;
+      pages.forEach(function (entry) {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'toc-item';
+        row.dataset.i = entry.i;
+        row.title = row.textContent = entry.title;
+        details.appendChild(row);
+        rows[entry.i] = row;
+      });
+      el.tocList.appendChild(group);
+    });
+    const empty = document.createElement('li');
+    empty.className = 'ppt-empty';
+    empty.textContent = '没有匹配的幻灯片';
+    empty.hidden = true;
+    el.tocList.appendChild(empty);
+    let lastIndex = -1;
+    deck.highlight = function () {
+      const i = deck.currentIdx - 1;
+      if (lastIndex === i) return;
+      if (rows[lastIndex]) rows[lastIndex].classList.remove('active');
+      const row = rows[i];
+      row.classList.add('active');
+      deck.sections.forEach(function (section) {
+        const current = section.details === row.parentElement;
+        section.details.classList.toggle('current', current);
+        if (!filter.value && (current || section.details === rows[lastIndex]?.parentElement)) {
+          section.details.open = current;
+        }
+      });
+      lastIndex = i;
+      if (!filter.value && row.offsetHeight) {
+        const box = row.getBoundingClientRect();
+        const pane = el.tocPane.getBoundingClientRect();
+        if (box.bottom > pane.bottom - 12) el.tocPane.scrollTop += box.bottom - pane.bottom + 12;
+        if (box.top < pane.top + 74) el.tocPane.scrollTop -= pane.top + 74 - box.top;
+      }
+    };
+    filter.addEventListener('input', function () {
+      const q = filter.value.trim().toLowerCase();
+      const num = /^p?0*(\d+)$/.exec(q);
+      let count = 0;
+      deck.sections.forEach(function (section) {
+        const match = section.name.toLowerCase().includes(q);
+        let found = false;
+        section.pages.forEach(function (entry) {
+          const hit = match || (num ? +num[1] === entry.page : entry.search.includes(q));
+          rows[entry.i].hidden = !hit;
+          if (hit) { found = true; count++; }
+        });
+        section.details.parentNode.hidden = !match && !found;
+        section.details.open = q ? found : section.details.classList.contains('current');
+      });
+      empty.hidden = count > 0 || deck.sections.some(s => !s.details.parentNode.hidden);
+      el.tocPane.scrollTop = 0;
+    });
+    filter.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter') {
+        const first = rows.find(row => !row.hidden);
+        if (first) deck.goToSlide(+first.dataset.i + 1);
+      }
+    });
+    el.tocPane.classList.remove('hidden');
+    deck.highlight();
+  }
+
   function initPptDeckControls(root) {
     const toolbar = root.querySelector('#pptDeckToolbar');
     const container = root.querySelector('#pptDeckContainer');
@@ -1205,6 +1307,7 @@
       pptState = null;
       return;
     }
+    if (matchMedia('(max-width: 768px)').matches) setSidebarCollapsed(true);
     if (toolbar._pptState) {
       pptState = toolbar._pptState;
       pptState.syncUi();
@@ -1212,10 +1315,67 @@
     }
     const cards = Array.from(container.querySelectorAll('.ppt-slide-card'));
     if (!cards.length) {
+      toolbar.hidden = true;
       pptState = null;
       return;
     }
+    const names = container.dataset.sections ? JSON.parse(decodeURIComponent(container.dataset.sections)) : ['全部幻灯片'];
+    const sections = names.map(name => ({ name, pages: [] }));
+    const entries = cards.map(function (card, i) {
+      const section = +card.dataset.section || 0;
+      const page = +card.dataset.slideIndex || i + 1;
+      const title = card.querySelector('h2')?.textContent || 'P' + page;
+      const entry = { i, section, page, title, search: card.textContent.toLowerCase() };
+      sections[section].pages.push(entry);
+      return entry;
+    });
     layoutPptSlides(container);
+    const selector = toolbar.querySelector('#pptSection');
+    const jump = toolbar.querySelector('#pptJump');
+    const render = toolbar.querySelector('#pptRender');
+    if (selector) {
+      selector.add(new Option('', ''));
+      selector.options[0].hidden = true;
+      sections.forEach(function (section) {
+        const first = section.pages[0];
+        const label = section.name + (first ? ' · P' + first.page : ' · 空节');
+        const option = new Option(label, first ? first.i + 1 : '');
+        option.disabled = !first;
+        selector.add(option);
+      });
+      selector.addEventListener('change', function () {
+        if (selector.value) pptState.goToSlide(+selector.value);
+        selector.blur();
+      });
+      jump.addEventListener('focus', () => jump.select());
+      jump.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') jump.blur();
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        const target = entries.find(entry => entry.page === Number(jump.value.trim().replace(/^p/i, '')));
+        if (target) { pptState.goToSlide(target.i + 1); jump.blur(); }
+        else { showToast('找不到这个页码，请输入可见幻灯片的原页码', true); jump.select(); }
+      });
+      jump.addEventListener('blur', () => { jump.value = entries[pptState.currentIdx - 1].page; });
+    }
+    const previews = container.querySelectorAll('.ppt-native img');
+    if (render && previews.length) {
+      render.hidden = false;
+      function setRender(native) {
+        container.dataset.render = native ? 'native' : 'text';
+        render.textContent = native ? '文字版' : '原版';
+        render.title = native ? '切换到可选中和复制的文字版' : '切换到 PowerPoint 原版';
+        if (!native) fitPptText(container);
+      }
+      previews.forEach(function (img) {
+        img.alt = img.closest('.ppt-slide-card').querySelector('h2')?.textContent || '幻灯片';
+        const fallback = () => img.closest('.ppt-slide-canvas').classList.add('ppt-no-preview');
+        img.addEventListener('error', fallback);
+        if (img.complete && !img.naturalWidth) fallback();
+      });
+      setRender(true);
+      render.addEventListener('click', () => setRender(container.dataset.render !== 'native'));
+    }
     const pager = toolbar.querySelector('#pptPager');
     const indicator = toolbar.querySelector('#pptPageIndicator');
     const prevBtn = toolbar.querySelector('#pptPrevBtn');
@@ -1224,7 +1384,7 @@
     const modeBtns = Array.from(toolbar.querySelectorAll('.ppt-mode-btn'));
 
     pptState = {
-      toolbar: toolbar,
+      toolbar: toolbar, sections: sections,
       container: container,
       cards: cards,
       total: cards.length,
@@ -1251,15 +1411,25 @@
       if (pptState.indicator) {
         pptState.indicator.textContent = pptState.currentIdx + ' / ' + pptState.total;
       }
-      if (isSingle) {
-        const items = el.tocList.children;
-        for (let i = 0; i < items.length; i++) {
-          items[i].classList.toggle('active', i === (pptState.currentIdx - 1));
-        }
-        if (items[pptState.currentIdx - 1]) {
-          items[pptState.currentIdx - 1].scrollIntoView({ block: 'nearest' });
-        }
+      updateLocation();
+    }
+
+    function updateLocation() {
+      const entry = entries[pptState.currentIdx - 1];
+      if (selector) {
+        selector.options[0].text = sections[entry.section].name;
+        selector.selectedIndex = 0;
+        if (document.activeElement !== jump) jump.value = entry.page;
       }
+      if (pptState.highlight) pptState.highlight();
+    }
+    pptState.updateLocation = updateLocation;
+
+    function alignSlide() {
+      const card = cards[pptState.currentIdx - 1];
+      const padding = parseFloat(getComputedStyle(el.scroll).paddingTop);
+      const offset = card.getBoundingClientRect().top - el.scroll.getBoundingClientRect().top;
+      applyInstantScrollTop(el.scroll.scrollTop + offset - padding - toolbar.offsetHeight - 8);
     }
 
     pptState.goToSlide = function (idx) {
@@ -1268,32 +1438,21 @@
       pptState.currentIdx = clamped;
       syncPptUi();
       if (pptState.mode === 'scroll' && pptState.cards[clamped - 1]) {
-        pptState.cards[clamped - 1].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        alignSlide();
       }
     };
 
     pptState.setMode = function (newMode) {
       if (!pptState) return;
       if (newMode === 'single' && pptState.mode === 'scroll') {
-        // 窗口同时露出两页时，选择画布可见面积较大的那页。
-        const viewport = el.scroll.getBoundingClientRect();
-        const top = Math.max(viewport.top, toolbar.getBoundingClientRect().bottom);
-        let mostVisible = 0;
-        pptState.cards.forEach(function (card, i) {
-          const rect = card.querySelector('.ppt-slide-canvas').getBoundingClientRect();
-          const visible = Math.min(viewport.bottom, rect.bottom) - Math.max(top, rect.top);
-          if (visible > mostVisible) {
-            mostVisible = visible;
-            pptState.currentIdx = i + 1;
-          }
-        });
+        pptState.currentIdx = pptVisiblePage(pptState);
       }
       pptState.mode = newMode;
       syncPptUi();
       if (newMode === 'single') {
         applyInstantScrollTop(0);
       } else if (pptState.cards[pptState.currentIdx - 1]) {
-        pptState.cards[pptState.currentIdx - 1].scrollIntoView({ behavior: 'auto', block: 'start' });
+        alignSlide();
       }
     };
 
@@ -1328,7 +1487,11 @@
 
   document.addEventListener('fullscreenchange', function () {
     el.scroll.classList.toggle('ppt-deck-fullscreen', document.fullscreenElement === el.scroll);
-    if (document.fullscreenElement === el.scroll) applyInstantScrollTop(0);
+    if (document.fullscreenElement === el.scroll) {
+      const canvas = el.article.querySelector('.ppt-slide-canvas');
+      el.article.style.setProperty('--deck-ratio', canvas.style.getPropertyValue('--slide-ratio') || 16 / 9);
+      applyInstantScrollTop(0);
+    }
   });
 
   function bindHeaderStats(path, f) {
@@ -1455,6 +1618,11 @@
   function buildToc() {
     const hs = Array.from(el.article.querySelectorAll('.markdown-rendered h1, .markdown-rendered h2, .markdown-rendered h3, .markdown-rendered h4'));
     state.headings = hs;
+    if (pptState && el.article.contains(pptState.container)) {
+      buildPptToc(pptState);
+      updateTocActive();
+      return;
+    }
     if (hs.length < 2) { el.tocPane.classList.add('hidden'); return; }
     el.tocList.innerHTML = hs.map(function (h, i) {
       return '<li class="toc-item toc-lvl-' + h.tagName.charAt(1) + '" data-i="' + i + '" title="' + E(h.textContent) + '">' + E(h.textContent) + '</li>';
@@ -1466,7 +1634,7 @@
     const it = e.target.closest('.toc-item');
     if (!it) return;
     const idx = +it.dataset.i;
-    if (pptState && pptState.mode === 'single' && el.article.contains(pptState.container)) {
+    if (pptState && el.article.contains(pptState.container)) {
       pptState.goToSlide(idx + 1);
       return;
     }
@@ -1478,6 +1646,13 @@
     if (raf) return;
     raf = requestAnimationFrame(function () {
       raf = 0;
+      if (pptState && el.article.contains(pptState.container)) {
+        if (pptState.mode === 'scroll') {
+          pptState.currentIdx = pptVisiblePage(pptState);
+          pptState.updateLocation();
+        }
+        return;
+      }
       const hs = state.headings;
       if (!hs.length) return;
       const top = el.scroll.getBoundingClientRect().top + 30;
@@ -2791,6 +2966,7 @@
       closeCommentPanel();
     }
 
+    if (e.target.closest?.('#pptDeckToolbar input, #pptDeckToolbar select, .ppt-filter input')) return;
     // 8. PPT 单页模式或全屏放映下：支持 ← / → 键翻页
     if (pptState && (pptState.mode === 'single' || document.fullscreenElement === el.scroll) && el.article.contains(pptState.container)) {
       if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowUp')) {
