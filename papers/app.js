@@ -24,6 +24,9 @@
     openTabs: [], tabDomCache: new Map()
   };
   let defaultSource = null;
+  let viewId = 0;
+  const library = createLibrary(el, navigate, function (h) { state.pendingHeading = h; });
+  $('libraryHome').onclick = () => navigate('f', '');
 
   /* ---------- 工具函数 ---------- */
   function dirname(p) { const i = p.lastIndexOf('/'); return i < 0 ? '' : p.slice(0, i); }
@@ -478,9 +481,14 @@
     };
     return {
       mode: 'default', name: M.vaultPath.split('/').pop(), pathLabel: M.vaultPath, files: M.files,
-      assetIndex: M.assetMap, docs: window.OBSIDIAN_VAULT_DOCS || null,
+      assetIndex: M.assetMap || Object.create(null), search: M.search, docs: window.OBSIDIAN_VAULT_DOCS || null,
       assetUrl: url,
       getText: async function (p) {
+        if (M.search) {
+          const doc = await library.read(this.fileMap.get(p).blob);
+          this.assetIndex = doc.images;
+          return doc.text;
+        }
         const apiContent = await apiReadDoc(p);
         if (apiContent !== null) {
           if (this.docs) this.docs[p] = apiContent;
@@ -576,6 +584,7 @@
       if (!byName.has(b)) byName.set(b, []);
       byName.get(b).push(f.path);
     });
+    library.init(src);
     state.noteIndex = { byPath: byPath, byName: byName };
     state.src = src; state.query = ''; el.search.value = ''; el.searchClear.style.display = 'none';
     state.openFolders = new Set(); state.dashCache = null; state.currentPath = null; state.currentFolder = '';
@@ -591,6 +600,9 @@
     const idx = state.src.assetIndex;
     const r = MDR.safeDecode(String(raw).trim()).split('#')[0].split('?')[0];
     if (!r) return null;
+    if (state.src.search) {
+      return has(idx, r) ? { url: state.src.assetUrl(idx[r]), relPath: idx[r] } : null;
+    }
     const cands = [joinPath(dirname(docPath), r), normPath(r)];
     for (let i = 0; i < cands.length; i++) {
       if (has(idx, cands[i])) {
@@ -846,6 +858,7 @@
   }
 
   function route() {
+    if (matchMedia('(max-width: 760px)').matches) setSidebarCollapsed(true);
     if (!state.src) return;
     const h = location.hash;
     let m;
@@ -987,6 +1000,7 @@
   }
 
   function openFolder(path) {
+    ++viewId;
     if (state.currentPath) {
       recordCurrentTabScroll();
       stashCurrentArticleToCache();
@@ -1025,6 +1039,7 @@
     if (files.length) h += '<div class="section-label">本层文档 · ' + files.length + '</div><div class="doc-grid">' + files.map(docCard).join('') + '</div>';
     h += '</div>';
     el.article.innerHTML = h;
+    if (isHome) library.mount(el.article.querySelector('.dashboard-header'), state.recent);
     el.headerStats.innerHTML = '';
     applyInstantScrollTop(0);
     isRestoringScroll = false;
@@ -1317,6 +1332,7 @@
   }
 
   async function openDoc(path, preserveScroll) {
+    const view = ++viewId;
     const f = state.src.fileMap.get(path);
     if (!f) return;
 
@@ -1349,6 +1365,7 @@
       state.currentMarkdown = cached.rawMarkdown;
       const mdRoot = el.article.querySelector('.markdown-rendered');
       if (mdRoot) initPptDeckControls(mdRoot);
+      library.decorate(f);
       bindHeaderStats(path, f);
       updateUndoButtons();
       if (state.pendingHeading) {
@@ -1375,6 +1392,7 @@
     let html = '', meta = {}, rawText = '';
     try {
       rawText = await state.src.getText(path);
+      if (view !== viewId) return;
       state.currentMarkdown = rawText;
       const out = MDR.render(rawText, {
         docPath: path,
@@ -1384,6 +1402,7 @@
       });
       html = out.html; meta = out.meta;
     } catch (err) {
+      if (view !== viewId) return;
       isRestoringScroll = false;
       el.article.innerHTML = '<div class="img-missing">渲染失败：' + E(err.message || String(err)) + '</div>';
       return;
@@ -1398,6 +1417,7 @@
     info += '<span class="meta-info-item" title="' + E(path) + '">' + E(path) + '</span>';
     el.article.innerHTML = '<div class="doc-meta-banner"><div class="meta-badges">' + (badges || '<span class="meta-info-item">无标签</span>') +
       '</div><div class="meta-badges">' + info + '</div></div><div class="markdown-rendered">' + html + '</div>';
+    library.decorate(f);
     postProcess(el.article.querySelector('.markdown-rendered'));
     bindHeaderStats(path, f);
     updateUndoButtons();
@@ -1459,16 +1479,24 @@
   el.scroll.addEventListener('scroll', onScroll);
 
   /* ---------- 搜索 ---------- */
-  function fullTextSearch(q) {
+  async function fullTextSearch(q) {
+    const view = ++viewId;
     if (state.currentPath) {
       recordCurrentTabScroll();
       stashCurrentArticleToCache();
     }
-    const docs = state.src.docs;
+    let docs;
     state.currentPath = null; state.headings = [];
     renderTabsBar();
     el.tocPane.classList.add('hidden'); el.headerStats.innerHTML = '';
     setCrumbs('', '全文搜索：' + q);
+    el.article.textContent = '正在读取全文索引…';
+    try { docs = await library.searchDocs(); }
+    catch (err) {
+      if (view === viewId) el.article.textContent = '全文索引加载失败，请检查网络后重试。';
+      return;
+    }
+    if (view !== viewId) return;
     if (!docs) { el.article.innerHTML = '<div class="empty-hint">全文索引未加载（缺少 vault-docs.js），仅支持标题 / 路径搜索。</div>'; return; }
     const ql = q.toLowerCase(), res = [];
     state.src.files.forEach(function (f) {
@@ -2778,7 +2806,7 @@
   defaultSource = createDefaultSource();
   if (defaultSource) {
     setSource(defaultSource); route();
-    refreshVaultIndex(true);
+    if (!window.READER_READONLY) refreshVaultIndex(true);
   }
   else el.article.innerHTML = '<div class="empty-hint">未找到默认知识库索引，请点击左上角“读入本地文件夹”选择 md 目录。</div>';
 })();

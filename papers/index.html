@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="vendor/hljs-light.min.css" id="hljs-light">
   <link rel="stylesheet" href="vendor/hljs-dark.min.css" id="hljs-dark" disabled>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="library.css">
 
 <style>
   #topEditorBar, #saveIndicator, #openFolderBtn, #pickFolderBtn, #pickFilesBtn,
@@ -33,6 +34,7 @@
       <a class="back-home" href="/">← 返回博客首页</a>
       <div class="vault-path-badge" id="vaultPath" title="">-</div>
       <div class="action-row">
+        <button id="libraryHome" class="btn" hidden>论文看板</button>
         <button class="btn btn-primary" id="pickFolderBtn" style="flex:1">📂 读入本地文件夹</button>
         <button class="btn" id="pickFilesBtn" title="读入单个或多个 md 文件">📄 md</button>
         <button class="btn btn-icon" id="resetBtn" title="恢复默认知识库">↺</button>
@@ -259,7 +261,8 @@
 <script src="render.js"></script>
 <script src="editor.js"></script>
 <script src="vault-manifest.js"></script>
-<script src="vault-docs.js" onerror="window.OBSIDIAN_VAULT_DOCS=null"></script>
+
+<script src="library.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
