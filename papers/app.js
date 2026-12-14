@@ -1154,7 +1154,7 @@
   }
 
   /* ---------- PPT 16:9 幻灯片画布控制逻辑（连续滚动 / 单页翻页 / 全屏演示） ---------- */
-  let pptState = null; // { container, cards, total, currentIdx, mode, indicator, pager }
+  let pptState = null;
 
   function layoutPptSlides(container) {
     container.querySelectorAll('.ppt-slide-canvas').forEach(function (canvas) {
@@ -1224,6 +1224,65 @@
     return best;
   }
 
+  function readerIcon(name) {
+    const paths = {
+      sidebar: 'M3 4h18v16H3zM9 4v16',
+      prev: 'M15 6l-6 6 6 6', next: 'M9 6l6 6-6 6', down: 'M6 9l6 6 6-6',
+      search: 'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM15 15l5 5',
+      full: 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',
+      exit: 'M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5',
+      image: 'M4 4h16v16H4zM4 16l5-5 5 5 3-3 3 3M16 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
+      text: 'M4 7V4h16v3m-8-3v16m-4 0h8',
+      scroll: 'M5 3h14v7H5zM5 14h14v7H5z', single: 'M3 5h18v14H3z',
+      minus: 'M5 12h14', plus: 'M5 12h14M12 5v14'
+    };
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="' + paths[name] + '"/></svg>';
+  }
+
+  function stylePptControls(toolbar, selector, jump, pager, prev, next, modes) {
+    if (!selector || !pager || !jump) return;
+    const section = document.createElement('div');
+    section.className = 'ppt-section-picker';
+    selector.before(section);
+    section.append(selector);
+    section.insertAdjacentHTML('beforeend', readerIcon('down'));
+    const label = jump.parentElement;
+    const count = toolbar.querySelector('.ppt-deck-meta');
+    label.replaceChildren(jump);
+    count.textContent = '/ ' + toolbar.dataset.total;
+    count.title = '可见幻灯片总数';
+    prev.innerHTML = readerIcon('prev');
+    next.innerHTML = readerIcon('next');
+    prev.setAttribute('aria-label', '上一页');
+    next.setAttribute('aria-label', '下一页');
+    pager.replaceChildren(prev, label, count, next);
+    pager.classList.remove('hidden');
+    section.after(pager);
+    const view = document.createElement('div');
+    view.className = 'ppt-views';
+    view.setAttribute('role', 'group');
+    view.setAttribute('aria-label', '浏览方式');
+    modes[0].before(view);
+    modes.forEach(function (button) {
+      button.insertAdjacentHTML('afterbegin', readerIcon(button.dataset.pptMode));
+      view.append(button);
+    });
+  }
+
+  function updatePptFullscreen(button) {
+    const active = document.fullscreenElement === el.scroll;
+    button.innerHTML = readerIcon(active ? 'exit' : 'full');
+    button.title = active ? '退出全屏' : '全屏放映';
+    button.setAttribute('aria-label', button.title);
+  }
+
+  function revealSlide(card, direction, single) {
+    if (!direction || !card.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const shift = single ? Math.sign(direction) * 5 : 0;
+    card.animate([{ opacity: .55, transform: 'translateY(' + shift + 'px)' },
+                  { opacity: 1, transform: 'translateY(0)' }], { duration: 155, easing: 'ease-out' });
+  }
+
   function initPptZoom(deck) {
     const { container, toolbar, cards } = deck;
     const controls = document.createElement('div');
@@ -1231,9 +1290,9 @@
     controls.setAttribute('role', 'group');
     controls.setAttribute('aria-label', '幻灯片缩放');
     controls.innerHTML =
-      '<button type="button" title="缩小" aria-label="缩小">−</button>' +
+      '<button type="button" title="缩小" aria-label="缩小">' + readerIcon('minus') + '</button>' +
       '<button type="button" title="恢复 100%" aria-live="polite">100%</button>' +
-      '<button type="button" title="放大" aria-label="放大">+</button>';
+      '<button type="button" title="放大" aria-label="放大">' + readerIcon('plus') + '</button>';
     toolbar.querySelector('.ppt-deck-controls').after(controls);
     const [minus, reset, plus] = controls.children;
     controls.title = '按住 Ctrl 或 ⌘ 滚动缩放，点击百分比复位';
@@ -1307,7 +1366,9 @@
   }
 
   function buildPptToc(deck) {
-    el.tocList.innerHTML = '<li class="ppt-filter"><input type="search" aria-label="搜索幻灯片" placeholder="搜索节、页码或正文"></li>';
+    el.tocPane.querySelector('.toc-header').innerHTML = '<span>幻灯片目录</span><small>' +
+      deck.sections.length + ' 节 · ' + deck.total + ' 页</small>';
+    el.tocList.innerHTML = '<li class="ppt-filter">' + readerIcon('search') + '<input type="search" aria-label="搜索幻灯片" placeholder="搜索节、页码或正文"></li>';
     const filter = el.tocList.querySelector('input');
     const rows = [];
     el.tocPane.scrollTop = 0;
@@ -1319,7 +1380,7 @@
       const pages = section.pages;
       const first = pages[0], last = pages[pages.length - 1];
       const range = !first ? '空节' : first === last ? 'P' + first.page : 'P' + first.page + '–' + last.page;
-      group.innerHTML = '<details><summary><span>' + E(section.name) + '</span><small>' + range + '</small></summary></details>';
+      group.innerHTML = '<details><summary>' + readerIcon('next') + '<span>' + E(section.name) + '</span><small>' + range + '</small></summary></details>';
       const details = group.firstChild;
       section.details = details;
       pages.forEach(function (entry) {
@@ -1327,7 +1388,12 @@
         row.type = 'button';
         row.className = 'toc-item';
         row.dataset.i = entry.i;
-        row.title = row.textContent = entry.title;
+        row.title = entry.title;
+        row.setAttribute('aria-label', entry.title);
+        const prefix = /^P(\d+)\s*·\s*/.exec(entry.title);
+        const title = prefix ? entry.title.slice(prefix[0].length) : entry.title;
+        row.innerHTML = '<span class="ppt-number">P' + (prefix ? prefix[1] : entry.page) +
+          '</span><span class="ppt-title">' + E(title) + '</span>';
         details.appendChild(row);
         rows[entry.i] = row;
       });
@@ -1342,9 +1408,13 @@
     deck.highlight = function () {
       const i = deck.currentIdx - 1;
       if (lastIndex === i) return;
-      if (rows[lastIndex]) rows[lastIndex].classList.remove('active');
+      if (rows[lastIndex]) {
+        rows[lastIndex].classList.remove('active');
+        rows[lastIndex].removeAttribute('aria-current');
+      }
       const row = rows[i];
       row.classList.add('active');
+      row.setAttribute('aria-current', 'page');
       deck.sections.forEach(function (section) {
         const current = section.details === row.parentElement;
         section.details.classList.toggle('current', current);
@@ -1452,7 +1522,7 @@
       render.hidden = false;
       function setRender(native) {
         container.dataset.render = native ? 'native' : 'text';
-        render.textContent = native ? '文字版' : '原版';
+        render.innerHTML = native ? readerIcon('text') + '文字版' : readerIcon('image') + '原版';
         render.title = native ? '切换到可选中和复制的文字版' : '切换到 PowerPoint 原版';
       }
       previews.forEach(function (img) {
@@ -1469,12 +1539,13 @@
       });
     }
     const pager = toolbar.querySelector('#pptPager');
-    const indicator = toolbar.querySelector('#pptPageIndicator');
     const prevBtn = toolbar.querySelector('#pptPrevBtn');
     const nextBtn = toolbar.querySelector('#pptNextBtn');
     const fsBtn = toolbar.querySelector('#pptFullscreenBtn');
     const modeBtns = Array.from(toolbar.querySelectorAll('.ppt-mode-btn'));
 
+    stylePptControls(toolbar, selector, jump, pager, prevBtn, nextBtn, modeBtns);
+    if (fsBtn) updatePptFullscreen(fsBtn);
     pptState = {
       toolbar: toolbar, sections: sections,
       container: container,
@@ -1482,8 +1553,6 @@
       total: cards.length,
       currentIdx: 1,
       mode: container.getAttribute('data-view-mode') || 'scroll',
-      pager: pager,
-      indicator: indicator,
       modeBtns: modeBtns
     };
     toolbar._pptState = pptState;
@@ -1493,24 +1562,24 @@
       if (!pptState) return;
       const isSingle = pptState.mode === 'single';
       pptState.container.setAttribute('data-view-mode', pptState.mode);
-      if (pptState.pager) pptState.pager.classList.toggle('hidden', !isSingle);
       pptState.modeBtns.forEach(function (b) {
-        b.classList.toggle('active', b.getAttribute('data-ppt-mode') === pptState.mode);
+        const selected = b.dataset.pptMode === pptState.mode;
+        b.classList.toggle('active', selected);
+        b.setAttribute('aria-pressed', selected);
       });
       pptState.cards.forEach(function (c, i) {
         c.classList.toggle('active-slide', (i + 1) === pptState.currentIdx);
       });
       if (isSingle) fitPptText(pptState.cards[pptState.currentIdx - 1]);
-      if (pptState.indicator) {
-        pptState.indicator.textContent = pptState.currentIdx + ' / ' + pptState.total;
-      }
       updateLocation();
     }
 
     function updateLocation() {
       const entry = entries[pptState.currentIdx - 1];
+      if (prevBtn && prevBtn.disabled !== (entry.i === 0)) prevBtn.disabled = entry.i === 0;
+      if (nextBtn && nextBtn.disabled !== (entry.i === cards.length - 1)) nextBtn.disabled = entry.i === cards.length - 1;
       if (selector) {
-        selector.options[0].text = sections[entry.section].name;
+        if (selector.options[0].text !== sections[entry.section].name) selector.options[0].text = sections[entry.section].name;
         selector.selectedIndex = 0;
         if (document.activeElement !== jump) jump.value = entry.page;
       }
@@ -1528,10 +1597,12 @@
     pptState.goToSlide = function (idx) {
       if (!pptState) return;
       const clamped = Math.max(1, Math.min(pptState.total, idx));
+      const delta = clamped - pptState.currentIdx;
       pptState.currentIdx = clamped;
       syncPptUi();
       if (pptState.mode === 'scroll') alignSlide();
       else applyInstantScrollTop(0);
+      revealSlide(cards[clamped - 1], delta, pptState.mode === 'single');
     };
 
     pptState.setMode = function (newMode) {
@@ -1539,6 +1610,7 @@
       if (newMode === 'single' && pptState.mode === 'scroll') {
         pptState.currentIdx = pptVisiblePage(pptState);
       }
+      const changed = pptState.mode !== newMode;
       pptState.mode = newMode;
       syncPptUi();
       if (newMode === 'single') {
@@ -1546,6 +1618,7 @@
       } else if (pptState.cards[pptState.currentIdx - 1]) {
         alignSlide();
       }
+      if (changed) revealSlide(cards[pptState.currentIdx - 1], 1, false);
     };
 
     modeBtns.forEach(function (btn) {
@@ -1578,6 +1651,8 @@
   }
 
   document.addEventListener('fullscreenchange', function () {
+    const button = el.article.querySelector('#pptFullscreenBtn');
+    if (button) updatePptFullscreen(button);
     el.scroll.classList.toggle('ppt-deck-fullscreen', document.fullscreenElement === el.scroll);
     if (document.fullscreenElement === el.scroll) {
       const canvas = el.article.querySelector('.ppt-slide-canvas');
@@ -1707,9 +1782,80 @@
     }
   }
 
+  // The handle sits outside the scrolling list so it stays put when the TOC scrolls.
+  function initTocResize() {
+    const grip = document.createElement('div');
+    grip.className = 'toc-grip';
+    grip.tabIndex = 0;
+    grip.title = '拖动调整目录宽度，双击恢复默认';
+    grip.setAttribute('role', 'separator');
+    grip.setAttribute('aria-label', '目录宽度');
+    grip.setAttribute('aria-orientation', 'vertical');
+    grip.setAttribute('aria-controls', 'tocPane');
+    el.tocPane.before(grip);
+    const storageKey = 'md-reader-toc-width';
+    const defaultWidth = parseInt(getComputedStyle(el.tocPane).getPropertyValue('--toc-width'), 10);
+    let preferred = defaultWidth;
+    try { preferred = Number(localStorage.getItem(storageKey)) || defaultWidth; } catch (_) {}
+
+    function resize(width) {
+      const maximum = Math.min(480, Math.floor(window.innerWidth * .36));
+      if (maximum < 212) return;
+      const next = Math.max(212, Math.min(maximum, Math.round(width)));
+      grip.setAttribute('aria-valuemin', '212');
+      grip.setAttribute('aria-valuemax', maximum);
+      grip.setAttribute('aria-valuenow', next);
+      if (el.tocPane.offsetWidth === next) return;
+      // Reflowing hundreds of slides can otherwise move the reader several pages.
+      const card = pptState && el.article.contains(pptState.container) && pptState.mode === 'scroll'
+        ? pptState.cards[pptState.currentIdx - 1] : null;
+      const before = card && card.getBoundingClientRect().top;
+      el.tocPane.style.setProperty('--toc-width', next + 'px');
+      if (card) applyInstantScrollTop(el.scroll.scrollTop + card.getBoundingClientRect().top - before);
+    }
+    function save() {
+      preferred = Number(grip.getAttribute('aria-valuenow'));
+      try { localStorage.setItem(storageKey, preferred); } catch (_) {}
+    }
+    grip.addEventListener('pointerdown', function (event) {
+      if (event.button !== 0 || !event.isPrimary) return;
+      const origin = event.clientX, initial = el.tocPane.offsetWidth;
+      grip.setPointerCapture(event.pointerId);
+      grip.classList.add('dragging');
+      let frame;
+      function drag(e) {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => resize(initial + origin - e.clientX));
+      }
+      grip.addEventListener('pointermove', drag);
+      grip.addEventListener('lostpointercapture', function (e) {
+        cancelAnimationFrame(frame);
+        grip.removeEventListener('pointermove', drag);
+        grip.classList.remove('dragging');
+        resize(initial + origin - e.clientX);
+        save();
+      }, { once: true });
+    });
+    grip.addEventListener('dblclick', () => { resize(defaultWidth); save(); });
+    grip.addEventListener('keydown', function (event) {
+      const step = event.shiftKey ? 40 : 12;
+      const widths = { ArrowLeft: el.tocPane.offsetWidth + step, ArrowRight: el.tocPane.offsetWidth - step,
+        Home: 212, End: 480, Enter: defaultWidth };
+      if (!Object.hasOwn(widths, event.key)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      resize(widths[event.key]);
+      save();
+    });
+    resize(preferred);
+    window.addEventListener('resize', () => resize(preferred));
+  }
+  initTocResize();
+
   function buildToc() {
     const hs = Array.from(el.article.querySelectorAll('.markdown-rendered h1, .markdown-rendered h2, .markdown-rendered h3, .markdown-rendered h4'));
     state.headings = hs;
+    el.tocPane.querySelector('.toc-header').textContent = '目录';
     if (pptState && el.article.contains(pptState.container)) {
       buildPptToc(pptState);
       updateTocActive();
@@ -1838,6 +1984,7 @@
     sidebarBtn.setAttribute('aria-expanded', String(!isCollapsed));
   }
   $('themeBtn').addEventListener('click', function () { applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'); });
+  $('sidebarBtn').innerHTML = readerIcon('sidebar');
   $('sidebarBtn').addEventListener('click', function () { setSidebarCollapsed(!el.sidebar.classList.contains('collapsed')); });
   $('sidebarCollapseBtn').addEventListener('click', function () { setSidebarCollapsed(true); });
   $('expandAllBtn').addEventListener('click', function () {
@@ -3059,7 +3206,7 @@
     }
 
     if (e.target.closest?.('#pptDeckToolbar input, #pptDeckToolbar select, .ppt-filter input')) return;
-    if (e.key === ' ' && e.target.closest?.('.ppt-zoom button, .ppt-group button, .ppt-group summary')) return;
+    if (e.key === ' ' && e.target.closest?.('#pptDeckToolbar button, .ppt-group button, .ppt-group summary')) return;
     // 8. PPT 单页模式或全屏放映下：支持 ← / → 键翻页
     if (pptState && (pptState.mode === 'single' || document.fullscreenElement === el.scroll) && el.article.contains(pptState.container)) {
       if (!e.metaKey && !e.ctrlKey && !e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowUp')) {
